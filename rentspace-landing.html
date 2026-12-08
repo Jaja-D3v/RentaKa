@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f2" />
+    <title>RentSpace — Find your space.</title>
+    <style>
+      :root {
+        --ink: #172c28;
+        --green: #175e49;
+        --lime: #d7ef9f;
+        --paper: #f8f8f2;
+        --muted: #64736c;
+        --line: #e2e5dc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, Arial, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        line-height: 1.5;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #8bb74c;
+        outline-offset: 3px;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: auto;
+        padding: 0 28px;
+      }
+      .nav {
+        height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -1.3px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .brandmark {
+        display: grid;
+        place-items: center;
+        width: 37px;
+        height: 37px;
+        border-radius: 12px;
+        background: var(--green);
+        color: white;
+      }
+      .links,
+      .nav-actions {
+        display: flex;
+        gap: 27px;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .links a {
+        color: #50635a;
+      }
+      .links a:hover {
+        color: var(--green);
+      }
+      .btn {
+        border: 0;
+        border-radius: 10px;
+        background: var(--green);
+        color: white;
+        padding: 13px 21px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition:
+          transform 0.2s,
+          background 0.2s;
+      }
+      .btn:hover {
+        background: #104b3a;
+        transform: translateY(-2px);
+      }
+      .btn.outline {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid #cdd6ca;
+      }
+      .btn.outline:hover {
+        background: #edf1e7;
+      }
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 36px;
+        align-items: center;
+        padding-top: 26px;
+        padding-bottom: 104px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--green);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .eyebrow:before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #82aa47;
+      }
+      .hero h1 {
+        font-size: clamp(48px, 6vw, 79px);
+        line-height: 1.02;
+        letter-spacing: -0.07em;
+        margin: 22px 0;
+        font-weight: 800;
+      }
+      .hero h1 em {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        color: var(--green);
+        letter-spacing: -0.055em;
+      }
+      .hero p {
+        font-size: 17px;
+        max-width: 470px;
+        color: var(--muted);
+        margin: 0 0 24px;
+      }
+      .hero-art {
+        height: 440px;
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+        background: #dbe1cb;
+        isolation: isolate;
+      }
+      .hero-art svg {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+      }
+      .art-tag {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: #fffdf4;
+        border-radius: 100px;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .art-note {
+        position: absolute;
+        bottom: 18px;
+        right: 18px;
+        background: #fffdf4;
+        padding: 13px 17px;
+        border-radius: 12px;
+        font-size: 13px;
+        box-shadow: 0 8px 35px #203b2720;
+      }
+      .art-note strong {
+        display: block;
+        font-size: 16px;
+      }
+      .search {
+        position: absolute;
+        bottom: 26px;
+        left: 28px;
+        right: 28px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 14px;
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr auto;
+        gap: 10px;
+        box-shadow: 0 15px 50px #203b2710;
+        z-index: 2;
+      }
+      .field {
+        padding: 7px 13px;
+        border-right: 1px solid var(--line);
+        min-width: 0;
+      }
+      .field label {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.6px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--green);
+        margin-bottom: 3px;
+      }
+      .field input,
+      .field select {
+        background: transparent;
+        border: 0;
+        width: 100%;
+        color: var(--ink);
+        font-size: 14px;
+        padding: 4px 0;
+      }
+      .search .btn {
+        padding: 13px 26px;
+      }
+      .section {
+        padding: 66px 0;
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+      .section h2 {
+        font-size: clamp(32px, 4vw, 48px);
+        letter-spacing: -0.055em;
+        line-height: 1.1;
+        margin: 12px 0 8px;
+      }
+      .section p {
+        color: var(--muted);
+        margin: 0;
+      }
+      .chips {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--muted);
+        border-radius: 30px;
+        padding: 8px 15px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .chip.active {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .listing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .listing {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .listing:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px #17372a0c;
+      }
+      .listing-art {
+        height: 200px;
+        position: relative;
+        background: #dde2d2;
+        overflow: hidden;
+      }
+      .listing-art svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .tag {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #fffdf5;
+        border-radius: 30px;
+        padding: 6px 11px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .heart {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: white;
+        border: 0;
+        border-radius: 50%;
+        height: 35px;
+        width: 35px;
+        font-size: 21px;
+        color: var(--green);
+        line-height: 1;
+      }
+      .heart.saved {
+        color: #c55256;
+      }
+      .listing-body {
+        padding: 18px;
+      }
+      .price {
+        font-weight: 800;
+        font-size: 24px;
+        letter-spacing: -0.8px;
+        color: var(--green);
+      }
+      .price small {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--muted);
+        letter-spacing: 0;
+      }
+      .listing h3 {
+        margin: 7px 0 2px;
+        font-size: 18px;
+        letter-spacing: -0.4px;
+      }
+      .loc {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .specs {
+        display: flex;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--muted);
+        padding: 13px 0;
+        margin-top: 5px;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .detail {
+        border: 0;
+        background: none;
+        color: var(--green);
+        padding: 13px 0 0;
+        font-size: 13px;
+        font-weight: 800;
+        width: 100%;
+        text-align: left;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 28px;
+      }
+      .step {
+        border-top: 1px solid var(--line);
+        padding: 22px 12px 0 0;
+      }
+      .step span {
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #e6eed7;
+        color: var(--green);
+        font-weight: 800;
+      }
+      .step h3 {
+        margin: 16px 0 7px;
+      }
+      .step p {
+        font-size: 14px;
+      }
+      .landlord {
+        background: var(--green);
+        color: #fff;
+        border-radius: 23px;
+        padding: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .landlord .eyebrow,
+      .landlord p {
+        color: #d3e6c4;
+      }
+      .landlord h2 {
+        max-width: 650px;
+        margin: 14px 0;
+      }
+      .landlord .btn {
+        background: var(--lime);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .footer {
+        border-top: 1px solid var(--line);
+        padding: 30px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .empty {
+        grid-column: 1/-1;
+        text-align: center;
+        padding: 50px;
+        border: 1px dashed var(--line);
+        border-radius: 15px;
+        color: var(--muted);
+      }
+      dialog {
+        max-width: min(460px, 92vw);
+        width: 100%;
+        border: 0;
+        border-radius: 18px;
+        padding: 28px;
+        color: var(--ink);
+        box-shadow: 0 20px 80px #0003;
+      }
+      dialog::backdrop {
+        background: #132a24a0;
+      }
+      dialog h2 {
+        margin: 0 0 12px;
+        letter-spacing: -0.7px;
+      }
+      dialog p {
+        color: var(--muted);
+      }
+      dialog .close {
+        float: right;
+        background: none;
+        border: 0;
+        font-size: 25px;
+        color: var(--ink);
+      }
+      dialog label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-top: 13px;
+      }
+      dialog input {
+        width: 100%;
+        border: 1px solid var(--line);
+        padding: 11px;
+        border-radius: 8px;
+        margin-top: 5px;
+      }
+      dialog .btn {
+        margin-top: 16px;
+        width: 100%;
+      }
+      .demo {
+        font-size: 12px !important;
+        color: var(--muted);
+        margin-top: 10px !important;
+      }
+      .mobile-menu {
+        display: none;
+      }
+      @media (max-width: 850px) {
+        .links {
+          display: none;
+        }
+        .hero {
+          gap: 20px;
+        }
+        .hero-art {
+          height: 360px;
+        }
+        .listing-grid {
+          gap: 12px;
+        }
+        .listing-art {
+          height: 155px;
+        }
+        .listing-body {
+          padding: 13px;
+        }
+        .nav-actions {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 650px) {
+        .wrap {
+          padding: 0 18px;
+        }
+        .nav {
+          height: 72px;
+        }
+        .nav-actions .signin {
+          display: none;
+        }
+        .nav-actions .btn {
+          font-size: 12px;
+          padding: 10px 12px;
+        }
+        .hero {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          padding-top: 20px;
+          padding-bottom: 0;
+          gap: 22px;
+        }
+        .hero h1 {
+          margin: 15px 0;
+          font-size: 57px;
+        }
+        .hero p {
+          font-size: 15px;
+        }
+        .hero-art {
+          height: 280px;
+        }
+        .search {
+          position: static;
+          grid-template-columns: 1fr 1fr;
+          margin-top: -8px;
+          gap: 5px;
+          padding: 10px;
+        }
+        .field:first-child {
+          grid-column: 1/-1;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .search .btn {
+          grid-column: 1/-1;
+        }
+        .field:nth-child(3) {
+          border: 0;
+        }
+        .section {
+          padding: 46px 0;
+        }
+        .section-head {
+          align-items: start;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .listing-grid,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .listing-art {
+          height: 210px;
+        }
+        .landlord {
+          padding: 29px;
+          align-items: start;
+          flex-direction: column;
+        }
+        .footer {
+          align-items: start;
+          flex-direction: column;
+        }
+        .brand {
+          font-size: 21px;
+        }
+        .art-note {
+          font-size: 11px;
+        }
+        .art-note strong {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap nav">
+      <a class="brand" href="#home"
+        ><span class="brandmark"
+          ><svg
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m3 10 9-7 9 7v10H3z" />
+            <path d="M9 20v-7h6v7" /></svg></span
+        >rent<span style="margin-left: -9px; color: #175e49">space.</span></a
+      >
+      <nav class="links">
+        <a href="#listings">Find a home</a><a href="#how">How it works</a
+        ><a href="#landlords">For landlords</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="signin" href="#" data-dialog="signin">Log in</a
+        ><button class="btn" data-dialog="list">List property ↗</button>
+      </div>
+    </header>
+    <main>
+      <section id="home" class="wrap hero">
+        <div>
+          <div class="eyebrow">A better way to rent</div>
+          <h1>Find a place.<br />Make it <em>home.</em></h1>
+          <p>
+            Discover apartments, studios, and rooms that fit your lifestyle and
+            budget. Your next chapter starts with the right space.
+          </p>
+          <a class="btn outline" href="#listings">Explore apartments ↓</a>
+        </div>
+        <div class="hero-art">
+          <svg
+            viewBox="0 0 600 480"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Illustration of a modern apartment with balconies and landscaped gardens"
+          >
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="#c2d6c4" />
+                <stop offset="1" stop-color="#f0e9ce" />
+              </linearGradient>
+              <linearGradient id="wall" x2="1" y2="1">
+                <stop stop-color="#faf1de" />
+                <stop offset="1" stop-color="#d6c6a7" />
+              </linearGradient>
+              <pattern
+                id="slats"
+                width="10"
+                height="10"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="4" height="10" fill="#9b7657" />
+              </pattern>
+            </defs>
+            <rect width="600" height="480" fill="url(#sky)" />
+            <circle cx="480" cy="91" r="55" fill="#f5e4b5" />
+            <path d="M0 335 600 310V480H0" fill="#b0b994" />
+            <path d="M38 424 455 327 600 375 600 480H0Z" fill="#e8e1cb" />
+            <path d="M100 116 365 72 530 134 530 369 100 410Z" fill="#b9ac90" />
+            <path d="M100 116 365 72 365 374 100 410Z" fill="url(#wall)" />
+            <path d="M365 72 530 134 530 369 365 374Z" fill="#a68e70" />
+            <path
+              d="M89 111 365 65 543 130 530 142 365 84 100 129Z"
+              fill="#f6ecd7"
+            />
+            <g fill="#354b43" stroke="#e0c7a4" stroke-width="5">
+              <path d="M125 145 186 136V204L125 214Z" />
+              <path d="M213 130 280 119V188L213 198Z" />
+              <path d="M301 115 347 107V178L301 185Z" />
+              <path d="M125 243 186 234V302L125 312Z" />
+              <path d="M213 228 280 217V286L213 296Z" />
+              <path d="M301 213 347 205V276L301 283Z" />
+              <path d="M125 338 186 329V391L125 398Z" />
+              <path d="M215 324 280 315V386L215 394Z" />
+              <path d="M302 311 346 305V376L302 382Z" />
+              <path d="M389 112 451 133V197L389 180Z" />
+              <path d="M470 140 512 154V216L470 204Z" />
+              <path d="M389 217 451 229V296L389 285Z" />
+              <path d="M470 233 512 241V307L470 301Z" />
+              <path d="M390 319 451 325V369L390 371Z" />
+            </g>
+            <g stroke="#a0b8ab" stroke-width="2" opacity=".7">
+              <path
+                d="M155 140v67m90-80v66m79-82v70m-169 58v67m90-84v69m79-82v71m95-156v65m72-43v65m-72 11v67"
+              />
+            </g>
+            <g fill="#ede2ce">
+              <path d="m110 216 251-39 0 17-251 42z" />
+              <path d="m110 314 251-39 0 17-251 42z" />
+              <path d="m370 183 164 37v15l-164-30z" />
+              <path d="m370 288 164 22v15l-164-15z" />
+            </g>
+            <g stroke="#66746a" stroke-width="2" fill="none">
+              <path
+                d="m112 190 248-39v28l-248 39zM112 288l248-39v28l-248 39zM371 158l161 37v25l-161-36zM371 263l161 21v26l-161-22z"
+              />
+              <path
+                d="M141 186v28m28-33v28m30-33v28m29-33v28m30-33v28m29-33v28m30-33v28m29-33v28M141 284v28m28-33v28m30-33v28m29-33v28m30-33v28m29-33v28m30-33v28m29-33v28"
+              />
+            </g>
+            <path d="M198 119 211 117V394L198 396Z" fill="url(#slats)" />
+            <g fill="#72896c">
+              <ellipse cx="77" cy="366" rx="36" ry="65" />
+              <ellipse cx="551" cy="346" rx="39" ry="74" />
+              <ellipse cx="25" cy="408" rx="48" ry="38" />
+              <ellipse cx="584" cy="410" rx="55" ry="40" />
+            </g>
+            <g stroke="#5c6c48" stroke-width="5">
+              <path d="M77 348v85M551 327v100" />
+            </g>
+            <g fill="#3c654d">
+              <ellipse cx="87" cy="388" rx="36" ry="33" />
+              <ellipse cx="51" cy="381" rx="24" ry="29" />
+              <ellipse cx="527" cy="392" rx="28" ry="38" />
+              <ellipse cx="575" cy="381" rx="26" ry="41" />
+            </g>
+            <path
+              d="M0 458Q120 429 208 447T420 442 600 451V480H0Z"
+              fill="#93a584"
+            /></svg
+          ><span class="art-tag">✳ &nbsp; Room for a fresh start</span>
+          <div class="art-note">
+            <strong>Make yourself at home.</strong> Spaces for every lifestyle.
+          </div>
+        </div>
+        <form id="search" class="search">
+          <div class="field">
+            <label for="location">Location</label
+            ><input id="location" placeholder="City or neighborhood" />
+          </div>
+          <div class="field">
+            <label for="type">Property type</label
+            ><select id="type">
+              <option value="All">Any property</option>
+              <option>Studio</option>
+              <option>Apartment</option>
+              <option>Room</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="budget">Monthly budget</label
+            ><select id="budget">
+              <option value="0">Any budget</option>
+              <option value="5000">Up to ₱5,000</option>
+              <option value="10000">Up to ₱10,000</option>
+              <option value="15000">Up to ₱15,000</option>
+              <option value="25000">Up to ₱25,000</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">⌕ &nbsp; Search homes</button>
+        </form>
+      </section>
+      <section id="listings" class="wrap section">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Find your fit</div>
+            <h2>Spaces you'll love.</h2>
+            <p>Explore sample rental homes for different budgets.</p>
+          </div>
+          <button class="btn outline" id="reset">View all homes ↗</button>
+        </div>
+        <div class="chips" id="chips">
+          <button class="chip active" data-type="All">All spaces</button
+          ><button class="chip" data-type="Studio">Studios</button
+          ><button class="chip" data-type="Apartment">Apartments</button
+          ><button class="chip" data-type="Room">Rooms</button
+          ><button class="chip" data-type="Saved">♡ Saved</button>
+        </div>
+        <div class="listing-grid" id="cards"></div>
+        <p class="demo">
+          Illustrative listings and prices only. These are not live rental
+          offers.
+        </p>
+      </section>
+      <section id="how" class="wrap section">
+        <div class="eyebrow">Simple from the start</div>
+        <h2>Three steps to your next home.</h2>
+        <div class="steps">
+          <div class="step">
+            <span>01</span>
+            <h3>Find your space</h3>
+            <p>Browse homes by location, property type, and monthly budget.</p>
+          </div>
+          <div class="step">
+            <span>02</span>
+            <h3>Connect with the owner</h3>
+            <p>Ask about the property and arrange a viewing before deciding.</p>
+          </div>
+          <div class="step">
+            <span>03</span>
+            <h3>Make it yours</h3>
+            <p>Review the rental terms and prepare for your move-in.</p>
+          </div>
+        </div>
+      </section>
+      <section id="landlords" class="wrap section">
+        <div class="landlord">
+          <div>
+            <div class="eyebrow">For property owners</div>
+            <h2>Turn your empty space into someone's home.</h2>
+            <p>Showcase your units and connect with prospective tenants.</p>
+          </div>
+          <button class="btn" data-dialog="list">List your property ↗</button>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <a class="brand" href="#home">rentspace.</a
+      ><span>© 2026 RentSpace. UI prototype.</span
+      ><span>Designed for a better rental experience.</span>
+    </footer>
+    <dialog id="modal">
+      <button class="close" aria-label="Close">×</button>
+      <div id="modalcontent"></div>
+    </dialog>
+    <script>
+      const data = [
+        {
+          id: 1,
+          name: "The Urban Studio",
+          city: "Pasig City",
+          type: "Studio",
+          price: 7500,
+          area: 24,
+          beds: "Studio",
+          tag: "Studio",
+          colors: ["#d8d1b9", "#b3a17e", "#647b6c"],
+        },
+        {
+          id: 2,
+          name: "Parkside Residences",
+          city: "Quezon City",
+          type: "Apartment",
+          price: 12000,
+          area: 42,
+          beds: "1 bedroom",
+          tag: "Apartment",
+          colors: ["#dddac9", "#bc967b", "#718779"],
+        },
+        {
+          id: 3,
+          name: "The Cozy Corner",
+          city: "Mandaluyong City",
+          type: "Room",
+          price: 4500,
+          area: 15,
+          beds: "Private room",
+          tag: "Budget friendly",
+          colors: ["#d7c5ad", "#b5a79c", "#879368"],
+        },
+      ];
+      const saved = new Set();
+      let category = "All";
+      const fmt = (n) => "₱" + n.toLocaleString("en-PH");
+      const $ = (s) => document.querySelector(s);
+      const dlg = $("#modal");
+      function room(d) {
+        let [a, b, c] = d.colors;
+        return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrative apartment interior"><rect width="400" height="220" fill="${a}"/><path d="M0 0 78 24V164L0 200Z" fill="${b}"/><path d="M0 200 78 154 400 154V220H0Z" fill="#bda88c"/><path d="M245 24h116v119H245z" fill="#eff1db" stroke="#f5f0df" stroke-width="8"/><path d="M303 24v119M245 80h116" stroke="#a8b4a1" stroke-width="3"/><path d="M252 121l30-29 25 22 30-37 17 16v43H252" fill="#bdcbb0"/><rect x="90" y="43" width="80" height="57" rx="2" fill="#f3e6d0" stroke="#a68c72" stroke-width="3"/><path d="M101 84q22-39 33-5l22-21v32h-55z" fill="${c}"/><ellipse cx="200" cy="193" rx="116" ry="21" fill="#ece0c9"/><rect x="100" y="120" width="151" height="55" rx="10" fill="${c}"/><rect x="109" y="111" width="63" height="42" rx="8" fill="${c}"/><rect x="175" y="111" width="64" height="42" rx="8" fill="${c}"/><rect x="93" y="147" width="168" height="26" rx="7" fill="#819185"/><rect x="114" y="119" width="34" height="30" rx="4" fill="#e1c6a1"/><rect x="209" y="119" width="28" height="28" rx="4" fill="#f0e6cf"/><path d="M110 173v12m133-12v12" stroke="#6d5742" stroke-width="5"/><ellipse cx="224" cy="184" rx="53" ry="13" fill="#876b53"/><path d="M190 187v16m68-16v16" stroke="#735b48" stroke-width="4"/><ellipse cx="215" cy="179" rx="15" ry="4" fill="#e7e2d7"/><path d="M337 150v39" stroke="#657653" stroke-width="3"/><g fill="#5d7858"><ellipse cx="325" cy="148" rx="9" ry="24" transform="rotate(-35 325 148)"/><ellipse cx="345" cy="143" rx="10" ry="24" transform="rotate(30 345 143)"/><ellipse cx="337" cy="130" rx="8" ry="23"/></g><path d="M324 174h27l-5 24h-17z" fill="#b78364"/><path d="M46 38v113" stroke="#7e705b" stroke-width="3"/><path d="M23 38h46L60 13H32z" fill="#eee4ca"/></svg>`;
+      }
+      function render() {
+        const q = $("#location").value.trim().toLowerCase(),
+          max = Number($("#budget").value);
+        const list = data.filter(
+          (d) =>
+            (!q || d.city.toLowerCase().includes(q)) &&
+            (!max || d.price <= max) &&
+            (category === "All" ||
+              category === d.type ||
+              (category === "Saved" && saved.has(d.id))),
+        );
+        $("#cards").innerHTML = list.length
+          ? list
+              .map(
+                (d) =>
+                  `<article class="listing"><div class="listing-art">${room(d)}<span class="tag">${d.tag}</span><button class="heart ${saved.has(d.id) ? "saved" : ""}" data-save="${d.id}" aria-label="${saved.has(d.id) ? "Remove saved home" : "Save home"}" aria-pressed="${saved.has(d.id)}">${saved.has(d.id) ? "♥" : "♡"}</button></div><div class="listing-body"><div class="price">${fmt(d.price)} <small>/ month</small></div><h3>${d.name}</h3><div class="loc">⌖ ${d.city}, Metro Manila</div><div class="specs"><span>▱ ${d.beds}</span><span>▧ ${d.area} m²</span></div><button class="detail" data-detail="${d.id}">View details &nbsp; →</button></div></article>`,
+              )
+              .join("")
+          : '<div class="empty">No sample homes match your filters. Try a different location or budget.</div>';
+        document
+          .querySelectorAll(".chip")
+          .forEach((x) =>
+            x.classList.toggle("active", x.dataset.type === category),
+          );
+      }
+      $("#search").addEventListener("submit", (e) => {
+        e.preventDefault();
+        category = $("#type").value;
+        render();
+        $("#listings").scrollIntoView({ behavior: "smooth" });
+      });
+      $("#chips").addEventListener("click", (e) => {
+        if (e.target.dataset.type) {
+          category = e.target.dataset.type;
+          $("#type").value = category === "Saved" ? "All" : category;
+          render();
+        }
+      });
+      $("#reset").onclick = () => {
+        $("#search").reset();
+        category = "All";
+        render();
+      };
+      function openModal(html) {
+        $("#modalcontent").innerHTML = html;
+        dlg.showModal();
+      }
+      document.addEventListener("click", (e) => {
+        let t = e.target.closest("[data-save],[data-detail],[data-dialog]");
+        if (!t) return;
+        if (t.dataset.save) {
+          let id = Number(t.dataset.save);
+          saved.has(id) ? saved.delete(id) : saved.add(id);
+          render();
+        }
+        if (t.dataset.detail) {
+          let d = data.find((x) => x.id == t.dataset.detail);
+          openModal(
+            `<h2>${d.name}</h2><p>${d.city} · ${d.type} · ${d.area} m²</p><div class="price">${fmt(d.price)} / month</div><p>This sample property demonstrates the listing details experience. It is not available for actual booking.</p><button class="btn" data-dialog="inquiry">Request a viewing (demo)</button>`,
+          );
+        }
+        if (t.dataset.dialog) {
+          e.preventDefault();
+          let mode = t.dataset.dialog,
+            title =
+              mode === "list"
+                ? "List your property"
+                : mode === "signin"
+                  ? "Welcome back"
+                  : "Request a viewing";
+          if (dlg.open) dlg.close();
+          openModal(
+            `<h2>${title}</h2><p>Try the sample form below.</p><form id="demoform"><label>${mode === "list" ? "Property name" : "Email address"}<input required type="${mode === "list" ? "text" : "email"}"></label>${mode === "list" ? '<label>Contact email<input required type="email"></label>' : mode === "signin" ? '<label>Password<input required type="password"></label>' : '<label>Preferred viewing date<input required type="date"></label>'}<button class="btn" type="submit">${mode === "signin" ? "Log in" : "Submit"}</button><p class="demo">Prototype only. Do not enter real personal information. Nothing is sent or saved.</p></form>`,
+          );
+          $("#demoform").onsubmit = (ev) => {
+            ev.preventDefault();
+            $("#modalcontent").innerHTML =
+              "<h2>Demo complete</h2><p>The form interaction works. No information was sent or saved.</p>";
+          };
+        }
+      });
+      $(".close").onclick = () => dlg.close();
+      render();
+    </script>
+  </body>
+</html>
