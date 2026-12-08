@@ -1,0 +1,1982 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RentSpace | Admin</title>
+    <style>
+      :root {
+        --ink: #172c28;
+        --green: #175e49;
+        --lime: #d7ef9f;
+        --paper: #f8f8f2;
+        --muted: #68766e;
+        --line: #e2e5dc;
+        --white: #fff;
+        --red: #a4493e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.5 Inter,
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button,
+      a,
+      input,
+      select {
+        outline-offset: 3px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #80a950;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 252px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .sidebar {
+        height: 100vh;
+        position: sticky;
+        top: 0;
+        background: #fff;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        padding: 28px 17px;
+        z-index: 20;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -1.4px;
+        padding: 0 9px;
+      }
+      .brandmark {
+        display: grid;
+        place-items: center;
+        background: var(--green);
+        border-radius: 11px;
+        width: 38px;
+        height: 38px;
+        color: white;
+      }
+      .brandmark svg {
+        width: 23px;
+        height: 23px;
+      }
+      .workspace {
+        margin: 33px 5px 22px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .workspace b,
+      .profile b {
+        display: block;
+        font-size: 13px;
+      }
+      .workspace small,
+      .profile small {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        background: #e4edda;
+        color: var(--green);
+        height: 36px;
+        width: 36px;
+        border-radius: 10px;
+        font-weight: 800;
+        flex: none;
+      }
+      .navlabel {
+        color: #8b958d;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        margin: 16px 13px 7px;
+        text-transform: uppercase;
+      }
+      .navitem {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 13px;
+        color: #586b60;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        width: 100%;
+        border-radius: 9px;
+        font-weight: 600;
+        margin: 2px 0;
+      }
+      .navitem:hover {
+        background: #f1f5eb;
+      }
+      .navitem.active {
+        background: #e6efd9;
+        color: var(--green);
+        font-weight: 800;
+      }
+      .navitem .count {
+        margin-left: auto;
+        font-size: 11px;
+        background: #f1e4d7;
+        color: #915d35;
+        padding: 2px 7px;
+        border-radius: 10px;
+      }
+      .bottom {
+        margin-top: auto;
+      }
+      .help {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        margin: 12px 5px;
+      }
+      .help p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 6px 0 12px;
+      }
+      .help button {
+        background: white;
+        border: 1px solid var(--line);
+        width: 100%;
+        padding: 7px;
+        border-radius: 7px;
+        color: var(--green);
+        font-weight: 700;
+      }
+      .profile {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding: 19px 9px 0;
+      }
+      .main {
+        min-width: 0;
+      }
+      .topbar {
+        height: 76px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        gap: 15px;
+      }
+      .crumb {
+        color: var(--muted);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .crumb strong {
+        color: var(--ink);
+      }
+      .topright {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: #f7f8f5;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 8px 11px;
+        color: var(--muted);
+      }
+      .search input {
+        background: transparent;
+        border: 0;
+        min-width: 0;
+        width: 180px;
+        outline: 0;
+      }
+      .iconbtn {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--line);
+        background: white;
+        color: var(--ink);
+        border-radius: 9px;
+        position: relative;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        background: #d68a4d;
+        border: 1px solid white;
+        border-radius: 50%;
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
+      .mobile {
+        display: none;
+      }
+      .content {
+        max-width: 1510px;
+        margin: auto;
+        padding: 30px 32px 45px;
+      }
+      .eyebrow {
+        font-size: 11px;
+        color: var(--green);
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+      .pagehead {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+      .pagehead h1 {
+        font-size: 34px;
+        line-height: 1.1;
+        letter-spacing: -1.5px;
+        margin: 6px 0 8px;
+      }
+      .pagehead p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--green);
+        color: #fff;
+        border: 1px solid var(--green);
+        border-radius: 9px;
+        padding: 10px 15px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .btn svg {
+        width: 17px;
+        height: 17px;
+      }
+      .btn:hover {
+        background: #104b3a;
+      }
+      .btn.secondary {
+        background: white;
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      .btn.secondary:hover {
+        background: #edf2e8;
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        background: var(--green);
+        color: white;
+        padding: 24px 27px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+        min-height: 126px;
+      }
+      .banner:before,
+      .banner:after {
+        content: "";
+        position: absolute;
+        right: -30px;
+        bottom: -130px;
+        width: 300px;
+        height: 300px;
+        border: 1px solid #ffffff25;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .banner:after {
+        right: 35px;
+        bottom: -160px;
+        width: 340px;
+        height: 340px;
+      }
+      .banner h2 {
+        font-size: 23px;
+        letter-spacing: -0.7px;
+        margin: 3px 0 6px;
+      }
+      .banner p {
+        margin: 0;
+        color: #d2e6d8;
+      }
+      .banner .eyebrow {
+        color: var(--lime);
+      }
+      .banner button {
+        position: relative;
+        z-index: 1;
+        color: var(--ink);
+        background: var(--lime);
+        border: 0;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        min-width: 0;
+      }
+      .metric {
+        padding: 18px;
+      }
+      .metric-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        gap: 8px;
+      }
+      .metric-icon {
+        height: 36px;
+        width: 36px;
+        display: grid;
+        place-items: center;
+        background: #eaf1e3;
+        border-radius: 9px;
+        color: var(--green);
+      }
+      .metric-icon.gold {
+        background: #f7eddc;
+        color: #986b2c;
+      }
+      .metric .value {
+        font-size: 29px;
+        letter-spacing: -1.1px;
+        font-weight: 800;
+        margin: 14px 0 4px;
+        white-space: nowrap;
+      }
+      .metric .sub {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .positive {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .cardhead {
+        padding: 19px 20px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 12px;
+      }
+      .cardhead h3 {
+        margin: 0;
+        font-size: 17px;
+        letter-spacing: -0.4px;
+      }
+      .cardhead p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .select {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        padding: 8px 10px;
+      }
+      .chart {
+        padding: 16px 20px 12px;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: var(--muted);
+        align-items: center;
+      }
+      .swatch {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        margin-right: 5px;
+        background: var(--green);
+      }
+      .swatch.light {
+        background: #d7e6c9;
+      }
+      .chartbody {
+        height: 205px;
+        display: flex;
+        gap: 12px;
+        margin: 15px 0 5px;
+      }
+      .axis {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-bottom: 23px;
+        text-align: right;
+        font-size: 10px;
+        color: #8a968c;
+      }
+      .plot {
+        flex: 1;
+        display: flex;
+        justify-content: space-around;
+        align-items: stretch;
+        gap: 7px;
+        min-width: 0;
+        background: repeating-linear-gradient(
+          to top,
+          transparent 0,
+          transparent calc(25% - 1px),
+          #e9ede6 calc(25% - 1px),
+          #e9ede6 25%
+        );
+        background-size: 100% calc(100% - 23px);
+        background-repeat: no-repeat;
+      }
+      .barcol {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        justify-content: end;
+        align-items: center;
+        gap: 7px;
+      }
+      .bars {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        gap: 4px;
+      }
+      .bar {
+        width: 28%;
+        max-width: 23px;
+        min-width: 7px;
+        border-radius: 5px 5px 0 0;
+        background: var(--green);
+        transition: height 0.3s;
+      }
+      .bar.expected {
+        background: #d7e6c9;
+      }
+      .barcol small {
+        color: var(--muted);
+        font-size: 10px;
+        height: 16px;
+      }
+      .donutwrap {
+        display: flex;
+        justify-content: center;
+        padding: 16px 10px 12px;
+      }
+      .donut {
+        width: 154px;
+        height: 154px;
+        border-radius: 50%;
+        background: conic-gradient(
+          var(--green) 0 75%,
+          #d7ef9f 75% 92%,
+          #e7d5ad 92%
+        );
+        display: grid;
+        place-items: center;
+      }
+      .donutinner {
+        background: white;
+        width: 117px;
+        height: 117px;
+        border-radius: 50%;
+        display: grid;
+        place-content: center;
+        text-align: center;
+      }
+      .donutinner strong {
+        font-size: 30px;
+        line-height: 1.1;
+        letter-spacing: -1px;
+      }
+      .donutinner small {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .occupancy {
+        padding: 0 20px 18px;
+      }
+      .occrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .occrow b {
+        margin-left: auto;
+        color: var(--ink);
+      }
+      .occrow i {
+        height: 9px;
+        width: 9px;
+        border-radius: 3px;
+      }
+      .tablecard {
+        overflow: hidden;
+      }
+      .tabletop {
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+      .tabletop h3 {
+        font-size: 17px;
+        margin: 0;
+        letter-spacing: -0.3px;
+      }
+      .tabletop p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .textbtn {
+        color: var(--green);
+        background: none;
+        border: 0;
+        font-weight: 700;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        white-space: nowrap;
+      }
+      thead {
+        background: #f6f8f3;
+      }
+      th {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      td,
+      th {
+        padding: 13px 19px;
+        border-bottom: 1px solid #edf0e9;
+      }
+      td {
+        font-size: 12px;
+      }
+      tbody tr:last-child td {
+        border: 0;
+      }
+      .person {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .person .avatar {
+        height: 31px;
+        width: 31px;
+        border-radius: 50%;
+        font-size: 10px;
+      }
+      .person b {
+        font-size: 12px;
+        display: block;
+      }
+      .person small {
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #eef0ec;
+        color: #637166;
+      }
+      .badge:before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .badge.paid,
+      .badge.occupied,
+      .badge.resolved,
+      .badge.active {
+        background: #e7f2e6;
+        color: #316b4b;
+      }
+      .badge.pending,
+      .badge.maintenance,
+      .badge.open {
+        background: #faf0db;
+        color: #946925;
+      }
+      .badge.overdue {
+        background: #f9e7e3;
+        color: #a44b42;
+      }
+      .badge.available {
+        background: #edf4dc;
+        color: #587728;
+      }
+      .rowbtn {
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        color: var(--green);
+        padding: 5px 9px;
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .activity {
+        padding: 6px 20px 12px;
+      }
+      .activityrow {
+        display: flex;
+        gap: 10px;
+        border-bottom: 1px solid #edf0e9;
+        padding: 13px 0;
+        align-items: start;
+      }
+      .activityrow:last-child {
+        border: 0;
+      }
+      .activityrow .metric-icon {
+        width: 32px;
+        height: 32px;
+        flex: none;
+      }
+      .activityrow .metric-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+      .activityrow b {
+        font-size: 12px;
+        display: block;
+      }
+      .activityrow small {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .activityrow time {
+        font-size: 10px;
+        color: #8b958d;
+        white-space: nowrap;
+        margin-left: auto;
+      }
+      .filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      .filters input {
+        background: white;
+        border: 1px solid var(--line);
+        padding: 9px 12px;
+        border-radius: 8px;
+        min-width: 180px;
+      }
+      .empty {
+        padding: 36px !important;
+        text-align: center;
+        color: var(--muted);
+      }
+      .unitgrid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .unit {
+        padding: 20px;
+      }
+      .unit-art {
+        height: 100px;
+        border-radius: 9px;
+        background: #e6eddb;
+        display: grid;
+        place-items: center;
+        color: var(--green);
+        margin-bottom: 15px;
+      }
+      .unit-art svg {
+        width: 53px;
+        height: 53px;
+        stroke-width: 1;
+      }
+      .unit h3 {
+        margin: 12px 0 3px;
+      }
+      .unit p {
+        color: var(--muted);
+        margin: 0 0 14px;
+      }
+      .unitfoot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .unitfoot strong {
+        font-size: 20px;
+      }
+      .unitfoot small {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: #142d2766;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 50;
+      }
+      .modal.open {
+        display: flex;
+      }
+      .dialog {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        width: min(480px, 100%);
+        max-height: 90vh;
+        overflow: auto;
+        box-shadow: 0 15px 60px #0002;
+      }
+      .dialog h2 {
+        margin: 0 0 15px;
+      }
+      .formgrid {
+        display: grid;
+        gap: 12px;
+      }
+      .formgrid label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 700;
+        display: grid;
+        gap: 5px;
+      }
+      .formgrid input,
+      .formgrid select {
+        border: 1px solid var(--line);
+        padding: 10px;
+        border-radius: 8px;
+        width: 100%;
+        color: var(--ink);
+        background: white;
+      }
+      .dialog-actions {
+        display: flex;
+        justify-content: end;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--ink);
+        color: white;
+        padding: 13px 18px;
+        border-radius: 10px;
+        z-index: 60;
+        display: none;
+        max-width: 85vw;
+      }
+      .toast.show {
+        display: block;
+      }
+      .overlay {
+        display: none;
+      }
+      .footnote {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 18px;
+      }
+      .searchresults {
+        position: absolute;
+        top: 44px;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 8px 20px #0001;
+        z-index: 25;
+        display: none;
+        padding: 5px;
+      }
+      .searchresults button {
+        display: block;
+        text-align: left;
+        width: 100%;
+        padding: 8px;
+        background: white;
+        border: 0;
+        border-radius: 6px;
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .searchresults button:hover {
+        background: var(--paper);
+      }
+      @media (max-width: 1150px) {
+        .shell {
+          grid-template-columns: 218px 1fr;
+        }
+        .content {
+          padding: 24px;
+        }
+        .topbar {
+          padding: 0 24px;
+        }
+        .metrics {
+          gap: 10px;
+        }
+        .metric {
+          padding: 14px;
+        }
+        .metric .value {
+          font-size: 24px;
+        }
+        .grid2 {
+          gap: 12px;
+        }
+        .metric-top {
+          font-size: 11px;
+        }
+        .unitgrid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 900px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 252px;
+          transform: translateX(-100%);
+          transition: transform 0.2s;
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .overlay.open {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: #172c2855;
+          z-index: 19;
+        }
+        .mobile {
+          display: grid;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .topbar {
+          height: 64px;
+        }
+        .crumb {
+          margin-right: auto;
+        }
+        .content {
+          padding: 22px;
+        }
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        .pagehead h1 {
+          font-size: 30px;
+        }
+      }
+      @media (max-width: 560px) {
+        .content {
+          padding: 16px;
+        }
+        .topbar {
+          padding: 0 12px;
+          gap: 8px;
+        }
+        .search input {
+          width: 95px;
+        }
+        .topright {
+          gap: 6px;
+        }
+        .crumb {
+          font-size: 11px;
+        }
+        .crumb span {
+          display: none;
+        }
+        .pagehead {
+          align-items: start;
+          flex-direction: column;
+          gap: 13px;
+        }
+        .banner {
+          padding: 20px;
+          align-items: start;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .banner h2 {
+          font-size: 20px;
+        }
+        .metric .value {
+          font-size: 23px;
+        }
+        .metric-icon {
+          width: 30px;
+          height: 30px;
+        }
+        .unitgrid {
+          grid-template-columns: 1fr;
+        }
+        .tabletop {
+          padding: 14px;
+        }
+        .search svg {
+          width: 16px;
+        }
+        .profile {
+          padding-top: 12px;
+        }
+        .sidebar {
+          overflow: auto;
+        }
+        .help {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#dashboard"
+          ><span class="brandmark" data-icon="home"></span>RentSpace<span
+            style="color: #8eb568"
+            >.</span
+          ></a
+        >
+        <div class="workspace">
+          <div class="avatar" data-icon="building"></div>
+          <div><b>RentSpace Admin</b><small>Property workspace</small></div>
+        </div>
+        <div class="navlabel">Overview</div>
+        <div id="navigation"></div>
+        <div class="navlabel">Workspace</div>
+        <button class="navitem" data-page="reports">
+          <span data-icon="chart"></span>Reports</button
+        ><button class="navitem" data-page="settings">
+          <span data-icon="settings"></span>Settings
+        </button>
+        <div class="bottom">
+          <div class="help">
+            <b>Need a hand?</b>
+            <p>Manage your rentals with confidence.</p>
+            <button onclick="showHelp()">Quick guide</button>
+          </div>
+          <div class="profile">
+            <div class="avatar">AD</div>
+            <div><b>Admin User</b><small>Property administrator</small></div>
+          </div>
+        </div>
+      </aside>
+      <div class="overlay" id="overlay"></div>
+      <main class="main">
+        <header class="topbar">
+          <button
+            class="iconbtn mobile"
+            id="menu"
+            aria-label="Open menu"
+            data-icon="menu"
+          ></button>
+          <div class="crumb">
+            <span>Workspace /</span><strong id="crumb">Dashboard</strong>
+          </div>
+          <div class="topright">
+            <div class="search">
+              <span data-icon="search"></span
+              ><input
+                id="globalSearch"
+                placeholder="Quick search"
+                aria-label="Quick search"
+              />
+              <div class="searchresults" id="searchResults"></div>
+            </div>
+            <button
+              class="iconbtn"
+              aria-label="Notifications"
+              onclick="notifications()"
+            >
+              <span data-icon="bell"></span><i class="dot"></i>
+            </button>
+          </div>
+        </header>
+        <div class="content" id="content"></div>
+      </main>
+    </div>
+    <div
+      class="modal"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="dialog">
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+      const icons = {
+        home: '<path d="M3 11 12 3l9 8v10h-7v-6h-4v6H3z"/>',
+        dashboard:
+          '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        building:
+          '<path d="M4 21V3h12v18M16 9h4v12M2 21h20M8 7h4M8 11h4M8 15h4M9 21v-3h3v3"/>',
+        users:
+          '<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v3M17 4a4 4 0 0 1 0 8M18 14a5 5 0 0 1 4 5v2"/>',
+        wallet:
+          '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M15 12h6v5h-6zM16 14.5h.1"/>',
+        tool: '<path d="m14 6 4 4 4-4a7 7 0 0 1-9 9l-6 6a2.8 2.8 0 0 1-4-4l6-6a7 7 0 0 1 9-9z"/>',
+        chart: '<path d="M3 3v18h18M7 16v-5M12 16V6M17 16V9"/>',
+        settings:
+          '<circle cx="12" cy="12" r="3"/><path d="m10 3 4 0 1 3 3 1 3 3-2 2 1 4-3 3-3-1-2 3-4-1-1-3-3-1-1-4 3-2 1-4z"/>',
+        bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+        search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        download: '<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+        menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        calendar:
+          '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',
+      };
+      const I = (n) =>
+        `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[n] || icons.home}</svg>`;
+      function iconize() {
+        document
+          .querySelectorAll("[data-icon]")
+          .forEach((x) => (x.innerHTML = I(x.dataset.icon)));
+      }
+      const seed = {
+        units: [
+          {
+            id: "A-101",
+            name: "Maple Residence",
+            type: "Studio",
+            rent: 8500,
+            status: "Occupied",
+          },
+          {
+            id: "A-102",
+            name: "Maple Residence",
+            type: "1 Bedroom",
+            rent: 12000,
+            status: "Occupied",
+          },
+          {
+            id: "A-103",
+            name: "Maple Residence",
+            type: "Studio",
+            rent: 8500,
+            status: "Available",
+          },
+          {
+            id: "A-104",
+            name: "Maple Residence",
+            type: "2 Bedrooms",
+            rent: 16000,
+            status: "Occupied",
+          },
+          {
+            id: "B-201",
+            name: "Fern Apartments",
+            type: "Studio",
+            rent: 7500,
+            status: "Occupied",
+          },
+          {
+            id: "B-202",
+            name: "Fern Apartments",
+            type: "1 Bedroom",
+            rent: 11000,
+            status: "Occupied",
+          },
+          {
+            id: "B-203",
+            name: "Fern Apartments",
+            type: "Studio",
+            rent: 7500,
+            status: "Maintenance",
+          },
+          {
+            id: "B-204",
+            name: "Fern Apartments",
+            type: "1 Bedroom",
+            rent: 10500,
+            status: "Occupied",
+          },
+          {
+            id: "C-301",
+            name: "The Grove",
+            type: "Studio",
+            rent: 9000,
+            status: "Occupied",
+          },
+          {
+            id: "C-302",
+            name: "The Grove",
+            type: "2 Bedrooms",
+            rent: 15000,
+            status: "Available",
+          },
+          {
+            id: "C-303",
+            name: "The Grove",
+            type: "1 Bedroom",
+            rent: 12500,
+            status: "Occupied",
+          },
+          {
+            id: "C-304",
+            name: "The Grove",
+            type: "Studio",
+            rent: 9000,
+            status: "Occupied",
+          },
+        ],
+        tenants: [
+          ["Maria Santos", "A-101"],
+          ["John Reyes", "A-102"],
+          ["Angela Cruz", "A-104"],
+          ["Mark Garcia", "B-201"],
+          ["Sofia Mendoza", "B-202"],
+          ["Paolo Ramos", "B-204"],
+          ["Leah Flores", "C-301"],
+          ["Kevin Lim", "C-303"],
+          ["Isabel Tan", "C-304"],
+        ].map((a, i) => ({
+          id: i + 1,
+          name: a[0],
+          unit: a[1],
+          contact: "",
+          status: "Active",
+        })),
+        payments: [],
+        maintenance: [
+          {
+            id: 1,
+            unit: "B-203",
+            issue: "Leaking kitchen faucet",
+            priority: "High",
+            status: "Open",
+          },
+          {
+            id: 2,
+            unit: "A-104",
+            issue: "Air conditioning service",
+            priority: "Medium",
+            status: "Pending",
+          },
+          {
+            id: 3,
+            unit: "C-304",
+            issue: "Replace hallway light",
+            priority: "Low",
+            status: "Resolved",
+          },
+        ],
+        settings: { name: "RentSpace Admin", email: "admin@example.com" },
+      };
+      seed.payments = seed.tenants.map((t, i) => ({
+        id: i + 1,
+        name: t.name,
+        unit: t.unit,
+        amount: seed.units.find((u) => u.id === t.unit).rent,
+        due: "2026-12-" + (i === 2 ? "05" : i === 5 ? "06" : "10"),
+        status: [2, 5].includes(i) ? "Overdue" : i === 4 ? "Pending" : "Paid",
+      }));
+      let db;
+      try {
+        db =
+          JSON.parse(localStorage.getItem("rentspace_admin_v1")) ||
+          structuredClone(seed);
+      } catch {
+        db = structuredClone(seed);
+      }
+      const save = () => {
+        try {
+          localStorage.setItem("rentspace_admin_v1", JSON.stringify(db));
+        } catch {}
+      };
+      const E = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const peso = (n) =>
+        "₱" +
+        Number(n || 0).toLocaleString("en-PH", { maximumFractionDigits: 0 });
+      const sum = (a) => a.reduce((n, p) => n + Number(p.amount), 0);
+      const badge = (s) =>
+        `<span class="badge ${E(s.toLowerCase())}">${E(s)}</span>`;
+      const pages = [
+        ["dashboard", "Dashboard", "dashboard"],
+        ["units", "Apartment units", "building"],
+        ["tenants", "Tenants", "users"],
+        ["payments", "Rent payments", "wallet"],
+        ["maintenance", "Maintenance", "tool"],
+        ["reports", "Reports", "chart"],
+        ["settings", "Settings", "settings"],
+      ];
+      let page = "dashboard",
+        filter = "",
+        status = "All",
+        period = "6";
+      const nav = document.getElementById("navigation");
+      nav.innerHTML = pages
+        .slice(0, 5)
+        .map(
+          ([p, t, i]) =>
+            `<button class="navitem" data-page="${p}">${I(i)}${t}${p === "maintenance" ? '<span class="count" id="maintCount"></span>' : ""}</button>`,
+        )
+        .join("");
+      function head(t, desc, buttons = "") {
+        return `<div class="pagehead"><div><div class="eyebrow">Property management / Admin</div><h1>${t}</h1><p>${desc}</p></div><div class="actions">${buttons}</div></div>`;
+      }
+      const btn = (label, act, icon = "plus", secondary = false) =>
+        `<button class="btn ${secondary ? "secondary" : ""}" onclick="${act}">${I(icon)}${label}</button>`;
+      function metric(label, value, sub, icon, gold = false) {
+        return `<div class="card metric"><div class="metric-top">${label}<span class="metric-icon ${gold ? "gold" : ""}">${I(icon)}</span></div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+      }
+      function person(name, unit) {
+        return `<div class="person"><span class="avatar">${E(
+          name
+            .split(" ")
+            .map((x) => x[0])
+            .slice(0, 2)
+            .join(""),
+        )}</span><div><b>${E(name)}</b><small>Unit ${E(unit)}</small></div></div>`;
+      }
+      function table(cols, rows) {
+        return `<div class="scroll"><table><thead><tr>${cols.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") : `<tr><td class="empty" colspan="${cols.length}">No matching records.</td></tr>`}</tbody></table></div>`;
+      }
+      function stats() {
+        let collected = sum(db.payments.filter((p) => p.status === "Paid")),
+          due = sum(db.payments.filter((p) => p.status !== "Paid")),
+          occ = db.units.filter((u) => u.status === "Occupied").length;
+        return {
+          collected,
+          due,
+          occ,
+          total: db.units.length,
+          rate: db.units.length ? Math.round((occ / db.units.length) * 100) : 0,
+        };
+      }
+      function chart() {
+        const s = stats(),
+          labels = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          actual = [51000, 58000, 62000, 66500, 71000, s.collected],
+          expected = [64000, 65000, 71000, 79000, 84000, s.collected + s.due],
+          start = period === "3" ? 3 : 0,
+          max = Math.max(100000, ...expected),
+          step = Math.ceil(max / 40000) * 10000,
+          top = step * 4;
+        return `<div class="card"><div class="cardhead"><div><h3>Rental revenue</h3><p>Monthly rent collection · illustrative history</p></div><select class="select" aria-label="Revenue period" onchange="period=this.value;render()"><option value="6" ${period === "6" ? "selected" : ""}>Last 6 months</option><option value="3" ${period === "3" ? "selected" : ""}>Last 3 months</option></select></div><div class="chart"><div class="legend"><span><i class="swatch"></i>Collected</span><span><i class="swatch light"></i>Expected</span></div><div class="chartbody"><div class="axis">${[4, 3, 2, 1, 0].map((n) => `<span>₱${(n * step) / 1000}k</span>`).join("")}</div><div class="plot">${labels
+          .slice(start)
+          .map((l, j) => {
+            let i = j + start;
+            return `<div class="barcol"><div class="bars"><div class="bar" title="${l}: ${peso(actual[i])} collected" style="height:${(actual[i] / top) * 100}%"></div><div class="bar expected" title="${l}: ${peso(expected[i])} expected" style="height:${(expected[i] / top) * 100}%"></div></div><small>${l}</small></div>`;
+          })
+          .join("")}</div></div></div></div>`;
+      }
+      function occupancy() {
+        const s = stats(),
+          av = db.units.filter((u) => u.status === "Available").length,
+          mt = db.units.filter((u) => u.status === "Maintenance").length,
+          a = s.total ? (s.occ / s.total) * 100 : 0,
+          b = s.total ? ((s.occ + av) / s.total) * 100 : 0;
+        return `<div class="card"><div class="cardhead"><div><h3>Unit occupancy</h3><p>Across all properties</p></div>${I("building")}</div><div class="donutwrap"><div class="donut" style="background:${s.total ? `conic-gradient(#175e49 0 ${a}%,#d7ef9f ${a}% ${b}%,#e7d5ad ${b}% 100%)` : "#edf0e9"}"><div class="donutinner"><strong>${s.rate}%</strong><small>Occupancy rate</small></div></div></div><div class="occupancy">${[
+          ["Occupied", s.occ, "#175e49"],
+          ["Available", av, "#d7ef9f"],
+          ["Maintenance", mt, "#e7d5ad"],
+        ]
+          .map(
+            ([l, n, c]) =>
+              `<div class="occrow"><i style="background:${c}"></i>${l}<b>${n} units</b></div>`,
+          )
+          .join("")}</div></div>`;
+      }
+      function payrows(p) {
+        return p.map((x) => [
+          person(x.name, x.unit),
+          peso(x.amount),
+          E(x.due),
+          badge(x.status),
+          x.status !== "Paid"
+            ? `<button class="rowbtn" onclick="markPaid(${x.id})">Mark paid</button>`
+            : '<span style="color:#829083">Recorded</span>',
+        ]);
+      }
+      function dashboard() {
+        const s = stats();
+        return (
+          head(
+            "Dashboard",
+            "Here’s what’s happening with your rental properties.",
+            btn("Export report", "exportCSV()", "download", true) +
+              btn("Add unit", "editUnit()"),
+          ) +
+          `<div class="banner"><div><div class="eyebrow">December 2026 · Rental overview</div><h2>Manage better. Rent smarter.</h2><p>Keep track of your properties, tenants, and rent in one place.</p></div>${btn("Record payment", "editPayment()", "plus")}</div><div class="metrics">${metric("Total units", s.total, `${s.occ} occupied · ${s.total - s.occ} not occupied`, "building")}${metric("Active tenants", db.tenants.filter((t) => t.status === "Active").length, '<span class="positive">Tenant directory</span> up to date', "users")}${metric("Rent collected", peso(s.collected), '<span class="positive">December 2026</span> · recorded payments', "wallet")}${metric("Outstanding rent", peso(s.due), db.payments.filter((p) => p.status === "Overdue").length + " overdue payments", "calendar", true)}</div><div class="grid2">${chart()}${occupancy()}</div><div class="grid2"><div class="card tablecard"><div class="tabletop"><div><h3>Rent payments</h3><p>Current billing cycle</p></div><button class="textbtn" onclick="go('payments')">View all →</button></div>${table(["Tenant", "Amount", "Due date", "Status", "Action"], payrows([...db.payments].sort((a, b) => (a.status === "Paid") - (b.status === "Paid")).slice(0, 5)))}</div><div class="card"><div class="cardhead"><div><h3>Maintenance requests</h3><p>Latest recorded issues</p></div><button class="textbtn" onclick="go('maintenance')">View all →</button></div><div class="activity">${
+            db.maintenance
+              .slice(-4)
+              .reverse()
+              .map(
+                (m) =>
+                  `<div class="activityrow"><span class="metric-icon">${I("tool")}</span><div><b>${E(m.issue)}</b><small>Unit ${E(m.unit)} · ${E(m.priority)} priority</small></div><time>${badge(m.status)}</time></div>`,
+              )
+              .join("") || "<p>No requests yet.</p>"
+          }</div></div></div><div class="footnote">Demo workspace · Sample records, stored locally in this browser.</div>`
+        );
+      }
+      function filterbar(options) {
+        return `<div class="filters"><input id="filter" placeholder="Search records..." value="${E(filter)}" oninput="filter=this.value;updateResults()" aria-label="Search records"><select class="select" onchange="status=this.value;updateResults()" aria-label="Filter by status">${["All", ...options].map((x) => `<option ${status === x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div id="results"></div>`;
+      }
+      const match = (x) =>
+        (status === "All" || x.status === status) &&
+        Object.values(x).join(" ").toLowerCase().includes(filter.toLowerCase());
+      function updateResults() {
+        let r = document.getElementById("results");
+        if (!r) return;
+        if (page === "units") {
+          r.innerHTML = `<div class="unitgrid">${
+            db.units
+              .filter(match)
+              .map(
+                (u) =>
+                  `<div class="card unit"><div class="unit-art">${I("building")}</div>${badge(u.status)}<h3>${E(u.name)} · ${E(u.id)}</h3><p>${E(u.type)}</p><div class="unitfoot"><strong>${peso(u.rent)}<small> / mo</small></strong><button class="rowbtn" onclick="editUnit(${db.units.indexOf(u)})">Edit unit</button></div></div>`,
+              )
+              .join("") || '<div class="card empty">No matching units.</div>'
+          }</div>`;
+        } else if (page === "tenants") {
+          r.innerHTML =
+            '<div class="card tablecard">' +
+            table(
+              ["Tenant", "Contact", "Monthly rent", "Status", "Action"],
+              db.tenants
+                .filter(match)
+                .map((t) => [
+                  person(t.name, t.unit),
+                  E(t.contact || "—"),
+                  peso(db.units.find((u) => u.id === t.unit)?.rent),
+                  badge(t.status),
+                  `<button class="rowbtn" onclick="editTenant(${t.id})">Edit</button>`,
+                ]),
+            ) +
+            "</div>";
+        } else if (page === "payments") {
+          r.innerHTML =
+            '<div class="card tablecard">' +
+            table(
+              ["Tenant", "Amount", "Due date", "Status", "Action"],
+              payrows(db.payments.filter(match)),
+            ) +
+            "</div>";
+        } else if (page === "maintenance") {
+          r.innerHTML =
+            '<div class="card tablecard">' +
+            table(
+              ["Unit", "Issue", "Priority", "Status", "Action"],
+              db.maintenance
+                .filter(match)
+                .map((m) => [
+                  E(m.unit),
+                  E(m.issue),
+                  E(m.priority),
+                  badge(m.status),
+                  `<button class="rowbtn" onclick="editMaintenance(${m.id})">Update</button>`,
+                ]),
+            ) +
+            "</div>";
+        }
+      }
+      function render() {
+        let c = document.getElementById("content");
+        document.getElementById("crumb").textContent = pages.find(
+          (x) => x[0] === page,
+        )[1];
+        document
+          .querySelectorAll("[data-page]")
+          .forEach((b) =>
+            b.classList.toggle("active", b.dataset.page === page),
+          );
+        document.getElementById("maintCount").textContent =
+          db.maintenance.filter((m) => m.status !== "Resolved").length;
+        if (page === "dashboard") c.innerHTML = dashboard();
+        if (page === "units")
+          c.innerHTML =
+            head(
+              "Apartment units",
+              "Manage property inventory and availability.",
+              btn("Add unit", "editUnit()"),
+            ) + filterbar(["Occupied", "Available", "Maintenance"]);
+        if (page === "tenants")
+          c.innerHTML =
+            head(
+              "Tenants",
+              "Manage tenant profiles and assigned units.",
+              btn("Add tenant", "editTenant()"),
+            ) + filterbar(["Active", "Inactive"]);
+        if (page === "payments")
+          c.innerHTML =
+            head(
+              "Rent payments",
+              "Monitor balances and record monthly rent.",
+              btn("Export CSV", "exportCSV()", "download", true) +
+                btn("Record payment", "editPayment()"),
+            ) + filterbar(["Paid", "Pending", "Overdue"]);
+        if (page === "maintenance")
+          c.innerHTML =
+            head(
+              "Maintenance",
+              "Track repairs and maintenance requests.",
+              btn("New request", "editMaintenance()"),
+            ) + filterbar(["Open", "Pending", "Resolved"]);
+        if (page === "reports")
+          c.innerHTML =
+            head(
+              "Reports",
+              "Review rental performance and occupancy.",
+              btn("Export payments", "exportCSV()", "download"),
+            ) +
+            `<div class="metrics">${metric("Rent collected", peso(stats().collected), "Current demo cycle", "wallet")}${metric("Outstanding", peso(stats().due), "Current demo cycle", "calendar", true)}${metric("Occupancy", stats().rate + "%", "All units", "building")}${metric("Active tenants", db.tenants.filter((t) => t.status === "Active").length, "Tenant directory", "users")}</div><div class="grid2">${chart()}${occupancy()}</div>`;
+        if (page === "settings")
+          c.innerHTML =
+            head("Settings", "Configure your local demo workspace.") +
+            `<div class="card" style="max-width:560px;padding:22px"><form onsubmit="saveSettings(event)"><div class="formgrid"><label>Workspace name<input name="name" required value="${E(db.settings.name)}"></label><label>Contact email<input type="email" name="email" required value="${E(db.settings.email)}"></label></div><div class="dialog-actions"><button class="btn secondary" type="button" onclick="resetDemo()">Reset demo data</button><button class="btn">Save settings</button></div></form></div>`;
+        updateResults();
+        document.querySelector(".workspace b").textContent = db.settings.name;
+      }
+      function go(p) {
+        if (!pages.some((x) => x[0] === p)) p = "dashboard";
+        page = p;
+        filter = "";
+        status = "All";
+        if (location.hash !== "#" + p) location.hash = p;
+        render();
+        closeMenu();
+        window.scrollTo(0, 0);
+      }
+      document.addEventListener("click", (e) => {
+        let b = e.target.closest("[data-page]");
+        if (b) go(b.dataset.page);
+      });
+      window.addEventListener("hashchange", () => {
+        let p = location.hash.slice(1);
+        if (p !== page) go(p);
+      });
+      function closeMenu() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("open");
+      }
+      document.getElementById("menu").onclick = () => {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("overlay").classList.add("open");
+      };
+      document.getElementById("overlay").onclick = closeMenu;
+      let timer;
+      function toast(s) {
+        let t = document.getElementById("toast");
+        t.textContent = s;
+        t.classList.add("show");
+        clearTimeout(timer);
+        timer = setTimeout(() => t.classList.remove("show"), 2800);
+      }
+      function modal(title, body) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalBody").innerHTML = body;
+        document.getElementById("modal").classList.add("open");
+        document
+          .getElementById("modalBody")
+          .querySelector("input,select,button")
+          ?.focus();
+      }
+      function closeModal() {
+        document.getElementById("modal").classList.remove("open");
+      }
+      document.getElementById("modal").onclick = (e) => {
+        if (e.target.id === "modal") closeModal();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeModal();
+          closeMenu();
+        }
+      });
+      const field = (label, name, val = "", type = "text", extra = "") =>
+        `<label>${label}<input name="${name}" type="${type}" value="${E(val)}" ${extra}></label>`;
+      const select = (label, name, opts, val) =>
+        `<label>${label}<select name="${name}" required>${opts.map((x) => `<option value="${E(x)}" ${x === val ? "selected" : ""}>${E(x)}</option>`).join("")}</select></label>`;
+      function form(title, fields, submit) {
+        modal(
+          title,
+          `<form id="editForm"><div class="formgrid">${fields}</div><div class="dialog-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div></form>`,
+        );
+        document.getElementById("editForm").onsubmit = (e) => {
+          e.preventDefault();
+          if (submit(Object.fromEntries(new FormData(e.target))) === false)
+            return;
+          save();
+          closeModal();
+          render();
+          toast("Changes saved successfully.");
+        };
+      }
+      function editUnit(idx) {
+        let u = db.units[idx] || {
+          id: "",
+          name: "",
+          type: "Studio",
+          rent: "",
+          status: "Available",
+        };
+        form(
+          idx === undefined ? "Add apartment unit" : "Edit apartment unit",
+          field(
+            "Unit ID",
+            "id",
+            u.id,
+            "text",
+            `required ${idx !== undefined ? "readonly" : ""}`,
+          ) +
+            field("Property name", "name", u.name, "text", "required") +
+            select(
+              "Unit type",
+              "type",
+              ["Studio", "1 Bedroom", "2 Bedrooms", "3 Bedrooms"],
+              u.type,
+            ) +
+            field(
+              "Monthly rent (PHP)",
+              "rent",
+              u.rent,
+              "number",
+              'required min="1" step="1"',
+            ) +
+            select(
+              "Status",
+              "status",
+              ["Available", "Occupied", "Maintenance"],
+              u.status,
+            ),
+          (v) => {
+            if (db.units.some((x, i) => x.id === v.id && i !== idx)) {
+              toast("Unit ID already exists.");
+              return false;
+            }
+            if (
+              db.tenants.some(
+                (t) => t.unit === v.id && t.status === "Active",
+              ) &&
+              v.status !== "Occupied"
+            ) {
+              toast("This unit has an active tenant.");
+              return false;
+            }
+            v.rent = Number(v.rent);
+            if (idx === undefined) db.units.push(v);
+            else db.units[idx] = v;
+          },
+        );
+      }
+      function editTenant(id) {
+        let t = db.tenants.find((x) => x.id === id) || {
+            name: "",
+            unit: "",
+            contact: "",
+            status: "Active",
+          },
+          opts = db.units
+            .filter((u) => u.status === "Available" || u.id === t.unit)
+            .map((u) => u.id);
+        if (!opts.length) {
+          toast("Add an available unit first.");
+          return;
+        }
+        form(
+          id ? "Edit tenant" : "Add tenant",
+          field("Full name", "name", t.name, "text", "required") +
+            select("Apartment unit", "unit", opts, t.unit) +
+            field("Contact number or email", "contact", t.contact) +
+            select("Status", "status", ["Active", "Inactive"], t.status),
+          (v) => {
+            if (
+              v.status === "Active" &&
+              db.tenants.some(
+                (x) =>
+                  x.id !== id && x.unit === v.unit && x.status === "Active",
+              )
+            ) {
+              toast("Unit already has an active tenant.");
+              return false;
+            }
+            if (id) {
+              Object.assign(t, v);
+            } else db.tenants.push({ ...v, id: Date.now() });
+            for (const u of db.units) {
+              if (
+                db.tenants.some((x) => x.unit === u.id && x.status === "Active")
+              )
+                u.status = "Occupied";
+              else if (
+                u.status === "Occupied" &&
+                (u.id === t.unit || u.id === v.unit)
+              )
+                u.status = "Available";
+            }
+          },
+        );
+      }
+      function editPayment() {
+        let ts = db.tenants.filter((x) => x.status === "Active");
+        if (!ts.length) {
+          toast("Add an active tenant first.");
+          return;
+        }
+        form(
+          "Record rent payment",
+          select(
+            "Tenant / Unit",
+            "tenant",
+            ts.map((t) => `${t.id} · ${t.name} / ${t.unit}`),
+            `${ts[0].id} · ${ts[0].name} / ${ts[0].unit}`,
+          ) +
+            field(
+              "Amount (PHP)",
+              "amount",
+              db.units.find((u) => u.id === ts[0].unit)?.rent || "",
+              "number",
+              'required min="1" step="1"',
+            ) +
+            field("Due date", "due", "2026-12-10", "date", "required") +
+            select("Status", "status", ["Paid", "Pending", "Overdue"], "Paid"),
+          (v) => {
+            let t = ts.find((t) => t.id === Number(v.tenant.split(" · ")[0]));
+            let old = db.payments.find(
+              (p) => p.unit === t.unit && p.due === v.due,
+            );
+            if (old) {
+              Object.assign(old, {
+                name: t.name,
+                amount: Number(v.amount),
+                status: v.status,
+              });
+            } else
+              db.payments.push({
+                id: Date.now(),
+                name: t.name,
+                unit: t.unit,
+                amount: Number(v.amount),
+                due: v.due,
+                status: v.status,
+              });
+          },
+        );
+        let f = document.getElementById("editForm");
+        f.elements.tenant.onchange = () => {
+          let t = ts.find(
+            (t) => t.id === Number(f.elements.tenant.value.split(" · ")[0]),
+          );
+          f.elements.amount.value =
+            db.units.find((u) => u.id === t.unit)?.rent || "";
+        };
+      }
+      function markPaid(id) {
+        let p = db.payments.find((x) => x.id === id);
+        modal(
+          "Confirm payment",
+          `<p>Mark ${E(p.name)}’s ${peso(p.amount)} rent as paid?</p><div class="dialog-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="confirmPaid">Confirm payment</button></div>`,
+        );
+        document.getElementById("confirmPaid").onclick = () => {
+          p.status = "Paid";
+          save();
+          closeModal();
+          render();
+          toast("Payment recorded.");
+        };
+      }
+      function editMaintenance(id) {
+        let m = db.maintenance.find((x) => x.id === id) || {
+          unit: "",
+          issue: "",
+          priority: "Medium",
+          status: "Open",
+        };
+        if (!db.units.length) {
+          toast("Add an apartment unit first.");
+          return;
+        }
+        form(
+          id ? "Update request" : "New maintenance request",
+          select(
+            "Apartment unit",
+            "unit",
+            db.units.map((u) => u.id),
+            m.unit,
+          ) +
+            field("Issue description", "issue", m.issue, "text", "required") +
+            select(
+              "Priority",
+              "priority",
+              ["Low", "Medium", "High"],
+              m.priority,
+            ) +
+            select(
+              "Status",
+              "status",
+              ["Open", "Pending", "Resolved"],
+              m.status,
+            ),
+          (v) => {
+            if (id) Object.assign(m, v);
+            else db.maintenance.push({ ...v, id: Date.now() });
+          },
+        );
+      }
+      function exportCSV() {
+        const rows = [
+          ["Tenant", "Unit", "Amount PHP", "Due date", "Status"],
+          ...db.payments.map((p) => [
+            p.name,
+            p.unit,
+            p.amount,
+            p.due,
+            p.status,
+          ]),
+        ];
+        let csv = rows
+          .map((r) =>
+            r
+              .map(
+                (x) =>
+                  '"' +
+                  String(x)
+                    .replace(/^[=+@-]/, "'$&")
+                    .replace(/"/g, '""') +
+                  '"',
+              )
+              .join(","),
+          )
+          .join("\r\n");
+        let url = URL.createObjectURL(
+          new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }),
+        );
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = "rentspace-payments.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast("Payment report exported.");
+      }
+      function saveSettings(e) {
+        e.preventDefault();
+        db.settings = Object.fromEntries(new FormData(e.target));
+        save();
+        render();
+        toast("Settings saved.");
+      }
+      function resetDemo() {
+        modal(
+          "Reset demo data?",
+          `<p>This will remove changes saved in this browser and restore the sample records.</p><div class="dialog-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="resetConfirm">Reset data</button></div>`,
+        );
+        document.getElementById("resetConfirm").onclick = () => {
+          db = structuredClone(seed);
+          save();
+          closeModal();
+          render();
+          toast("Demo restored.");
+        };
+      }
+      function notifications() {
+        let late = db.payments.filter((p) => p.status === "Overdue"),
+          req = db.maintenance.filter((m) => m.status !== "Resolved");
+        modal(
+          "Notifications",
+          `<p><b>${late.length} overdue payments</b></p>${late.map((p) => `<p>${E(p.name)} · ${peso(p.amount)}</p>`).join("")}<p><b>${req.length} unresolved maintenance requests</b></p>${req.map((m) => `<p>${E(m.unit)} · ${E(m.issue)}</p>`).join("")}<div class="dialog-actions"><button class="btn" onclick="closeModal()">Close</button></div>`,
+        );
+      }
+      function showHelp() {
+        modal(
+          "Quick guide",
+          '<p>Use Apartment units to add properties and set rental prices. Assign tenants to available units, then record rent payments and track maintenance requests.</p><p>Changes are saved in this browser only. This is a frontend prototype with no server or login.</p><div class="dialog-actions"><button class="btn" onclick="closeModal()">Close</button></div>',
+        );
+      }
+      const gs = document.getElementById("globalSearch"),
+        sr = document.getElementById("searchResults");
+      gs.oninput = () => {
+        let q = gs.value.toLowerCase().trim();
+        sr.replaceChildren();
+        if (!q) {
+          sr.style.display = "none";
+          return;
+        }
+        let matches = [
+          ...pages.map(([p, t]) => ({ p, t, q: "" })),
+          ...db.units.map((u) => ({
+            p: "units",
+            t: u.id + " · " + u.name,
+            q: u.id,
+          })),
+          ...db.tenants.map((t) => ({ p: "tenants", t: t.name, q: t.name })),
+        ]
+          .filter((x) => x.t.toLowerCase().includes(q))
+          .slice(0, 8);
+        for (let x of matches) {
+          let b = document.createElement("button");
+          b.textContent = x.t;
+          b.onclick = () => {
+            go(x.p);
+            if (x.q) {
+              filter = x.q;
+              render();
+            }
+            gs.value = "";
+            sr.style.display = "none";
+          };
+          sr.append(b);
+        }
+        if (!matches.length) sr.textContent = "No matches";
+        sr.style.display = "block";
+      };
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search")) sr.style.display = "none";
+      });
+      iconize();
+      go(location.hash.slice(1) || "dashboard");
+    </script>
+  </body>
+</html>
