@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'paymongo' => [
+        'secret_key' => env('PAYMONGO_SECRET_KEY'),
+        'webhook_secret' => env('PAYMONGO_WEBHOOK_SECRET'),
+        'base_url' => env('PAYMONGO_BASE_URL', 'https://api.paymongo.com'),
+        'live_mode' => env('PAYMONGO_LIVE_MODE', false),
+    ],
+
 ];

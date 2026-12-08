@@ -1,4 +1,14 @@
 <?php
+
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
-class Landlord extends Model { protected $fillable=['business_name','status','payment_mode']; public function properties(){return $this->hasMany(Property::class);} }
+
+class Landlord extends Model
+{
+    protected $fillable = ['business_name', 'status', 'payment_mode'];
+    public function properties()
+    {
+        return $this->hasMany(Property::class);
+    }
+}

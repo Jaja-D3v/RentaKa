@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers\Landlord;
+use App\Http\Controllers\Controller; use App\Models\MaintenanceRequest; use Illuminate\Http\Request;
+class MaintenanceController extends Controller { public function index(Request $r){$requests=MaintenanceRequest::where('landlord_id',$r->attributes->get('landlord_id'))->latest()->paginate(20);return view('landlord.maintenance',compact('requests'));} public function update(Request $r,MaintenanceRequest $maintenance){abort_unless($maintenance->landlord_id===$r->attributes->get('landlord_id'),404);$d=$r->validate(['status'=>'required|in:submitted,acknowledged,in_progress,resolved,closed,rejected','landlord_response'=>'nullable|string|max:4000','resolution_notes'=>'nullable|string|max:4000']);$maintenance->update($d+['completed_at'=>in_array($d['status'],['resolved','closed'])?now():null]);return back()->with('status','Maintenance request updated.');} }
