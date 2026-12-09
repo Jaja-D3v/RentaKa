@@ -16,7 +16,7 @@ class DemoDataSeederTest extends TestCase
 
     public function test_demo_seeder_is_local_sqlite_only_idempotent_and_preserves_passwords(): void
     {
-        $this->app->detectEnvironment(fn () => 'local');
+        $this->app->detectEnvironment(fn() => 'local');
 
         $existingPassword = Hash::make('ExistingPassword!2026');
         $tenant = User::factory()->create([
@@ -62,7 +62,7 @@ class DemoDataSeederTest extends TestCase
 
     public function test_demo_seeder_refuses_production_environment(): void
     {
-        $this->app->detectEnvironment(fn () => 'production');
+        $this->app->detectEnvironment(fn() => 'production');
 
         $this->artisan('rentspace:seed-local-demo')
             ->expectsOutput('This command is restricted to the local environment and SQLite only.')

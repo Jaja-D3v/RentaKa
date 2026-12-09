@@ -24,10 +24,14 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Landlord\TenantDirectoryController;
 use App\Http\Controllers\Landlord\MappingController;
+use App\Http\Controllers\Landlord\ListingController;
+use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicListingController::class, 'index'])->name('home');
 Route::get('/apartments/{listing}', [PublicListingController::class, 'show'])->name('listings.show');
+Route::get('/apartments/{listing}/route', [PublicListingController::class, 'route'])->middleware('throttle:10,1')->name('listings.route');
+Route::get('/media/apartments/{image}', [MediaController::class, 'apartment'])->name('media.apartments.show');
 Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login');
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
@@ -53,15 +57,21 @@ Route::middleware(['auth', 'workspace', 'mfa.verified'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/media/maintenance/{attachment}', [MediaController::class, 'maintenance'])->name('media.maintenance.show');
     Route::middleware('role:SUPER_ADMIN')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/landlords', [ManagementController::class, 'landlords'])->name('landlords');
         Route::patch('/landlords/{landlord}', [ManagementController::class, 'update'])->name('landlords.update');
+        Route::patch('/landlords/{landlord}/posting-limit', [ManagementController::class, 'updatePostingLimit'])->name('landlords.posting-limit');
+        Route::get('/listing-controls', [ManagementController::class, 'listingControls'])->name('listing-controls');
+        Route::patch('/listing-controls', [ManagementController::class, 'updateListingControls'])->name('listing-controls.update');
+        Route::patch('/listing-controls/{listing}', [ManagementController::class, 'moderate'])->name('listing-controls.moderate');
         Route::get('/security-center', [SecurityCenterController::class, 'index'])->name('security');
         Route::patch('/security-center/{event}', [SecurityCenterController::class, 'update'])->name('security.update');
         Route::get('/authentication-logs', [AuthenticationLogController::class, 'index'])->name('authentication-logs');
     });
     Route::middleware('role:ADMIN')->prefix('landlord')->name('landlord.')->group(function () {
         Route::get('/properties', [PropertyController::class, 'index'])->name('properties');
+        Route::get('/listings', [ListingController::class, 'index'])->name('listings');
         Route::get('/properties/{property}', [OperationsController::class, 'property'])->name('properties.show');
         Route::get('/leases', [OperationsController::class, 'leases'])->name('leases');
         Route::get('/leases/{lease}', [OperationsController::class, 'lease'])->name('leases.show');
@@ -72,6 +82,10 @@ Route::middleware(['auth', 'workspace', 'mfa.verified'])->group(function () {
         Route::post('/properties', [PropertyController::class, 'store']);
         Route::post('/properties/{property}/units', [PropertyController::class, 'unit']);
         Route::post('/units/{unit}/publish', [PropertyController::class, 'publish']);
+        Route::post('/units/{unit}/unpublish', [PropertyController::class, 'unpublish'])->name('units.unpublish');
+        Route::post('/units/{unit}/images', [PropertyController::class, 'uploadImage'])->name('units.images.store');
+        Route::patch('/units/{unit}/images/{image}/primary', [PropertyController::class, 'primaryImage'])->name('units.images.primary');
+        Route::delete('/units/{unit}/images/{image}', [PropertyController::class, 'deleteImage'])->name('units.images.destroy');
         Route::post('/payments/{payment}/confirm', [CashPaymentController::class, 'confirm'])->name('payments.confirm');
         Route::post('/tenant-invitations', [TenantInvitationController::class, 'store'])->name('tenant-invitations.store');
         Route::post('/leases', [LeaseController::class, 'store'])->name('leases.store');
@@ -81,7 +95,7 @@ Route::middleware(['auth', 'workspace', 'mfa.verified'])->group(function () {
         Route::get('/tenants', [TenantDirectoryController::class, 'index'])->name('tenants');
         Route::get('/tenants/{tenant}', [TenantDirectoryController::class, 'show'])->name('tenants.show');
         Route::post('/mapping/geocode', [MappingController::class, 'geocode'])->middleware('throttle:1,1')->name('mapping.geocode');
-        Route::post('/mapping/reverse', [MappingController::class, 'reverse'])->middleware('throttle:1,1')->name('mapping.reverse');
+        Route::post('/mapping/reverse', [MappingController::class, 'reverse'])->middleware('throttle:20,1')->name('mapping.reverse');
         Route::patch('/properties/{property}/location', [MappingController::class, 'location'])->name('properties.location');
         Route::get('/receipts/{receipt}/download', [ReceiptController::class, 'landlord'])->name('receipts.landlord.download');
     });

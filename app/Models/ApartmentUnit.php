@@ -15,4 +15,8 @@ class ApartmentUnit extends Model
     {
         return $this->hasOne(ApartmentListing::class);
     }
+    public function images()
+    {
+        return $this->hasMany(ApartmentImage::class)->orderBy('sort_order')->orderBy('id');
+    }
 }

@@ -15,13 +15,18 @@
         <form class="grid gap-4" method="post" action="{{ route('landlord.properties') }}">
             @csrf
             <x-input label="Property name" name="name" value="{{ old('name') }}" required />
-            <x-input label="Address" name="address" value="{{ old('address') }}" required />
-            <x-input label="City" name="city" value="{{ old('city') }}" required />
+            <input type="hidden" name="address" value="{{ old('address') }}" data-map-address>
+            <input type="hidden" name="city" value="{{ old('city') }}" data-map-city>
             <input type="hidden" name="latitude" value="{{ old('latitude') }}">
             <input type="hidden" name="longitude" value="{{ old('longitude') }}">
-            <button type="button" data-geocode-button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-rentspace-line bg-white px-4 py-2 text-sm font-semibold text-rentspace-ink transition hover:bg-rentspace-paper"><i data-lucide="building-2" aria-hidden="true"></i>Find on map</button>
-            <select data-geocode-results class="hidden rounded-lg border border-rentspace-line bg-white px-3 py-2 text-sm" aria-label="Choose geocoded location"></select>
-            <p data-geocode-status class="text-sm text-rentspace-muted" aria-live="polite"></p>
+            <input type="hidden" name="location_confirmed" value="0" data-location-confirmed>
+            <div class="grid gap-3 rounded-xl border border-rentspace-line bg-rentspace-paper/45 p-3" data-location-picker data-reverse-url="{{ route('landlord.mapping.reverse') }}" data-tile-url="{{ config('services.mapping.tile_url') }}" data-attribution="{{ config('services.mapping.tile_attribution') }}">
+                <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold">Apartment location</p><p class="mt-1 text-xs text-rentspace-muted">Place the pin at the building or entrance, then confirm it. An address is detected automatically when available.</p></div><span class="text-xs font-semibold text-rentspace-green" data-location-state>Not confirmed</span></div>
+                <div class="h-72 w-full rounded-lg border border-rentspace-line" data-location-picker-map aria-label="Interactive apartment location picker"></div>
+                <div class="flex flex-wrap gap-2"><button type="button" data-use-current-location class="rounded-lg border border-rentspace-line bg-white px-3 py-2 text-sm font-semibold">Use my current location</button><button type="button" data-reset-location class="rounded-lg border border-rentspace-line bg-white px-3 py-2 text-sm font-semibold">Reset location</button><button type="button" data-confirm-location class="rounded-lg bg-rentspace-green px-3 py-2 text-sm font-semibold text-white">Confirm location</button></div>
+                <p class="text-sm text-rentspace-muted" data-location-status aria-live="polite">Click the map to place a pin. Current location is optional.</p><p class="text-xs text-rentspace-muted" data-location-preview>No location selected.</p>
+                <details><summary class="cursor-pointer text-sm font-semibold text-rentspace-green">Keyboard alternative: enter coordinates</summary><div class="mt-2 grid grid-cols-2 gap-2"><label class="text-xs">Latitude<input type="number" step="0.0000001" min="-90" max="90" data-manual-lat class="mt-1 w-full rounded border p-2"></label><label class="text-xs">Longitude<input type="number" step="0.0000001" min="-180" max="180" data-manual-lng class="mt-1 w-full rounded border p-2"></label></div></details>
+            </div>
             <label class="grid gap-2 text-sm font-semibold" for="description"><span>Description</span><textarea id="description" name="description" rows="3" maxlength="2000" class="w-full rounded-lg border border-rentspace-line px-3 py-2 font-normal">{{ old('description') }}</textarea></label>
             @if($errors->any())<x-alert type="danger">Review the highlighted form values.</x-alert>@endif
             <x-button type="submit">Create property</x-button>

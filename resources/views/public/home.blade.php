@@ -23,12 +23,13 @@
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         @forelse($listings as $listing)
             <article class="group overflow-hidden rounded-xl border border-rentspace-line bg-white shadow-rentspace-card transition duration-200 hover:-translate-y-0.5 hover:border-rentspace-muted/50 rentspace-enter">
-                <div class="grid h-44 place-items-center border-b border-rentspace-line bg-rentspace-lime/35"><div class="grid size-14 place-items-center rounded-full bg-white text-rentspace-green shadow-rentspace-card"><i data-lucide="building-2" aria-hidden="true"></i></div></div>
+                @php($cover = $listing->unit->images->firstWhere('is_primary', true) ?: $listing->unit->images->first())
+                @if($cover)<img class="h-44 w-full border-b border-rentspace-line object-cover" src="{{ route('media.apartments.show', $cover) }}" alt="{{ $cover->alt_text ?: $listing->title }}">@else<div class="grid h-44 place-items-center border-b border-rentspace-line bg-rentspace-lime/35"><div class="grid size-14 place-items-center rounded-full bg-white text-rentspace-green shadow-rentspace-card"><i data-lucide="building-2" aria-hidden="true"></i></div></div>@endif
                 <div class="p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-rentspace-green">{{ $listing->unit->property->city }}</p>
                     <h3 class="mt-2 line-clamp-2 text-lg font-semibold">{{ $listing->title }}</h3>
                     <p class="mt-2 text-sm text-rentspace-muted">{{ $listing->unit->bedrooms }} {{ \Illuminate\Support\Str::plural('bedroom', $listing->unit->bedrooms) }} · <strong class="text-rentspace-ink">₱{{ number_format($listing->unit->monthly_rent_centavos/100,2) }}</strong>/month</p>
-                    <a href="{{ route('listings.show',$listing) }}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-rentspace-green">View apartment<i data-lucide="arrow-right" class="size-4 transition group-hover:translate-x-0.5" aria-hidden="true"></i></a>
+                    <div class="mt-5 flex flex-wrap gap-3"><a href="{{ route('listings.show',$listing) }}" class="inline-flex items-center gap-2 text-sm font-semibold text-rentspace-green">View apartment<i data-lucide="arrow-right" class="size-4 transition group-hover:translate-x-0.5" aria-hidden="true"></i></a>@if($listing->unit->property->latitude !== null && $listing->unit->property->longitude !== null)<a href="{{ route('listings.show',$listing) }}#location-map" class="inline-flex items-center gap-1 text-sm font-semibold text-rentspace-ink">View map</a>@else<span class="text-sm text-rentspace-muted">Map unavailable</span>@endif</div>
                 </div>
             </article>
         @empty

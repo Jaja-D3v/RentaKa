@@ -1,5 +1,12 @@
 # RentSpace development progress
 
+## Phase 12–13 functional and UI increment — 2026-12-09
+
+- [x] Private maintenance evidence uploads, workspace-scoped attachment access, filters, priority management, and lifecycle validation.
+- [x] Property image upload, cover selection, deletion, landlord preview, and public gallery rendering.
+- [x] Notification timestamps and landlord unread counter.
+- [~] Live PayMongo/GCash reconciliation and email/SMS require verified external configuration; no financial action was initiated.
+
 ## Audit — 2026-12-08
 
 - [x] Laravel 12 project and original reference HTML retained.
@@ -51,6 +58,26 @@ No live payment setup is enabled. Secrets are environment-only. The checkout red
 - [x] Automated tests use isolated in-memory SQLite configured by `phpunit.xml`.
 - [x] MySQL settings remain available as commented configuration only; existing MySQL data was not accessed or changed.
 - [~] Existing SQLite migration status must be reviewed before any pending migration is applied; no local development migration was run during configuration.
+
+## Phases 9–11 — 2026-12-09
+
+- [x] Baseline audit, security regression, production asset build, Blade compilation, route/migration/schedule inspection completed.
+- [x] Mapping provider-error and connection-failure coverage isolated and hardened against provider error payloads.
+- [x] Webhook mismatch handling records unresolved amount/currency/checkout discrepancies without settling invoices.
+- [x] Rental lifecycle reconciliation and overdue-invoice commands are scheduled in Asia/Manila and covered by rerun-safe tests.
+- [~] Live PayMongo/GCash, production scheduler, MySQL concurrency, email/SMS delivery, full reconciliation polling, and image-upload workflow require separate external/configuration verification.
+
+## Phase 11.1 mapping — 2026-12-09
+
+- [x] Map-first confirmed property location picker, reverse-geocoded address preview, public listing View Map action, and constrained OSRM driving-route endpoint.
+- [x] Published-location access, invalid routing start coordinates, provider failures, and cross-workspace location protection are covered by tests.
+- [~] Live browser geolocation, external Nominatim/OSRM traffic, and production mapping-provider capacity require external verification.
+
+## Phase 11.2 mapping verification — 2026-12-09
+
+- [x] Live local HTTP landlord/public checks, OSM tile and OSRM smoke checks, route clearing, and responsive route-canvas invalidation completed.
+- [x] Full regression suite remains 48 passing tests / 228 assertions.
+- [~] Public Nominatim returned HTTP 403 during one smoke request; GUI interaction/geolocation/mobile verification remains manual work before production.
 
 ## Phase 5A premium design foundation — 2026-12-09
 

@@ -33,11 +33,16 @@ class PayMongoWebhookController extends Controller
         if ($type === 'checkout_session.payment.paid') {
             $reference = data_get($payload, 'data.attributes.data.attributes.reference_number') ?? data_get($payload, 'data.attributes.data.reference_number');
             $amount = (int)(data_get($payload, 'data.attributes.data.attributes.payment_intent.attributes.amount') ?? data_get($payload, 'data.attributes.data.attributes.line_items.0.amount', 0));
+            $currency = strtoupper((string) (data_get($payload, 'data.attributes.data.attributes.payment_intent.attributes.currency') ?? data_get($payload, 'data.attributes.data.attributes.payments.0.currency') ?? data_get($payload, 'data.attributes.data.attributes.line_items.0.currency', 'PHP')));
+            $checkoutSessionId = data_get($payload, 'data.attributes.data.id');
             $payment = Payment::where('provider_reference', $reference)->where('method', 'gcash')->first();
-            if ($payment && $payment->status === 'pending' && $amount === $payment->amount_centavos) {
+            if ($payment && $payment->status === 'pending' && $amount === $payment->amount_centavos && $currency === $payment->currency && (!$payment->checkout_session_id || !$checkoutSessionId || $payment->checkout_session_id === $checkoutSessionId)) {
                 $invoiceId = DB::table('payment_allocations')->where('payment_id', $payment->id)->value('invoice_id');
                 $invoice = Invoice::find($invoiceId);
                 if ($invoice && $invoice->lease->tenant_user_id === $payment->tenant_user_id) $payments->confirm($payment, $invoice, $amount, 0);
+            } elseif ($payment) {
+                DB::table('payment_discrepancies')->insert(['payment_id' => $payment->id, 'type' => $currency !== $payment->currency ? 'currency_mismatch' : ($amount !== $payment->amount_centavos ? 'amount_mismatch' : 'checkout_session_mismatch'), 'status' => 'open', 'details' => 'Verified provider event did not match the pending local payment.', 'created_at' => now(), 'updated_at' => now()]);
+                $payments->markFailed($payment, 'Verified provider payment did not match the expected checkout details.');
             }
         }
         $reference = data_get($payload, 'data.attributes.data.attributes.reference_number')

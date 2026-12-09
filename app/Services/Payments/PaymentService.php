@@ -17,6 +17,7 @@ class PaymentService
             $invoice = Invoice::lockForUpdate()->findOrFail($invoice->id);
             $payment = Payment::lockForUpdate()->findOrFail($payment->id);
             abort_unless($payment->tenant_user_id === $invoice->lease->tenant_user_id, 422, 'Payment tenant does not match this invoice.');
+            abort_unless($payment->landlord_id === $invoice->landlord_id && $payment->currency === 'PHP', 422, 'Payment does not match this invoice currency or workspace.');
             abort_unless(DB::table('payment_allocations')->where('payment_id', $payment->id)->where('invoice_id', $invoice->id)->exists(), 422, 'Payment is not allocated to this invoice.');
             if ($payment->status !== 'pending' || $amount < 1 || $amount > $invoice->balance_centavos) throw ValidationException::withMessages(['amount' => 'Payment is no longer valid for this invoice.']);
             $payment->update(['status' => 'paid', 'amount_centavos' => $amount, 'paid_at' => now()]);
@@ -34,7 +35,7 @@ class PaymentService
                 'type' => 'RentSpace\\Notifications\\PaymentConfirmed',
                 'data' => json_encode([
                     'title' => 'Payment confirmed',
-                    'body' => '₱'.number_format($amount / 100, 2).' was confirmed for invoice '.$invoice->invoice_number.'.',
+                    'body' => '₱' . number_format($amount / 100, 2) . ' was confirmed for invoice ' . $invoice->invoice_number . '.',
                 ]),
             ]);
         });
@@ -59,7 +60,7 @@ class PaymentService
                 $invoice = Invoice::lockForUpdate()->findOrFail($allocation->invoice_id);
                 $invoice->update([
                     'balance_centavos' => min($invoice->total_centavos, $invoice->balance_centavos + $allocation->amount_centavos),
-                    'status' => 'unpaid',
+                    'status' => $invoice->balance_centavos + $allocation->amount_centavos >= $invoice->total_centavos ? 'unpaid' : 'partially_paid',
                 ]);
                 $allocation->update(['amount_centavos' => 0]);
             }

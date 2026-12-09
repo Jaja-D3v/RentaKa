@@ -1,0 +1,38 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ApartmentListing;
+use App\Models\ApartmentUnit;
+use App\Models\Landlord;
+use App\Models\Property;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class PublicRoutingTest extends TestCase
+{
+    use RefreshDatabase;
+    private function listing(bool $published = true, ?float $latitude = 14.5995): ApartmentListing
+    {
+        $l = Landlord::create(['business_name' => 'Map', 'status' => 'active']);
+        $p = Property::create(['landlord_id' => $l->id, 'name' => 'Mapped', 'address' => 'Detected', 'city' => 'Manila', 'latitude' => $latitude, 'longitude' => $latitude ? 120.9842 : null]);
+        $u = ApartmentUnit::create(['landlord_id' => $l->id, 'property_id' => $p->id, 'unit_code' => 'M1', 'monthly_rent_centavos' => 100000, 'availability_status' => 'available']);
+        return ApartmentListing::create(['landlord_id' => $l->id, 'apartment_unit_id' => $u->id, 'title' => 'Mapped listing', 'publication_status' => $published ? 'published' : 'draft', 'moderated' => $published]);
+    }
+    public function test_guest_can_get_valid_driving_route_for_published_mapped_listing(): void
+    {
+        Http::fake(['*' => Http::response(['routes' => [['distance' => 1234, 'duration' => 456, 'geometry' => ['coordinates' => [[120.9, 14.5], [120.98, 14.59]]]]]], 200)]);
+        $listing = $this->listing();
+        $this->get(route('listings.route', ['listing' => $listing, 'latitude' => 14.5, 'longitude' => 120.9]))->assertOk()->assertJsonPath('route.distance', 1234);
+    }
+    public function test_unpublished_and_missing_location_routes_are_not_exposed(): void
+    {
+        $this->get(route('listings.route', ['listing' => $this->listing(false), 'latitude' => 14.5, 'longitude' => 120.9]))->assertNotFound();
+        $this->get(route('listings.route', ['listing' => $this->listing(true, null), 'latitude' => 14.5, 'longitude' => 120.9]))->assertNotFound();
+    }
+    public function test_invalid_start_coordinates_are_rejected(): void
+    {
+        $this->getJson(route('listings.route', ['listing' => $this->listing(), 'latitude' => 91, 'longitude' => 120.9]))->assertStatus(422);
+    }
+}

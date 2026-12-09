@@ -15,7 +15,7 @@ class GcashCheckoutController extends Controller
 {
     public function store(Request $r, Invoice $invoice, PayMongoService $paymongo)
     {
-        abort_unless($invoice->lease->tenant_user_id === $r->user()->id && $invoice->balance_centavos > 0 && in_array($invoice->status, ['unpaid', 'partially_paid']), 404);
+        abort_unless($invoice->lease->tenant_user_id === $r->user()->id && $invoice->balance_centavos > 0 && in_array($invoice->status, ['unpaid', 'partially_paid', 'overdue']), 404);
         try {
             $payment = DB::transaction(function () use ($invoice, $r) {
                 $locked = Invoice::lockForUpdate()->findOrFail($invoice->id);

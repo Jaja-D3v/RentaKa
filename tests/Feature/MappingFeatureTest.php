@@ -11,11 +11,19 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use App\Services\MappingService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class MappingFeatureTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Cache::flush();
+    }
 
     private function landlordFixture(): array
     {
@@ -107,7 +115,7 @@ class MappingFeatureTest extends TestCase
             ->assertRedirect()->assertSessionHasErrors('longitude');
     }
 
-    public function test_empty_error_and_timeout_provider_responses_are_handled(): void
+    public function test_empty_geocoding_response_is_handled(): void
     {
         $f = $this->landlordFixture();
         Http::fake(['*' => Http::response([], 200)]);
@@ -115,20 +123,29 @@ class MappingFeatureTest extends TestCase
             ->postJson(route('landlord.mapping.geocode'), ['query' => 'Nowhere Address'])
             ->assertOk()->assertJsonCount(0, 'results');
 
+    }
+
+    public function test_provider_error_response_is_handled(): void
+    {
         Http::fake(['*' => Http::response(['error' => 'provider unavailable'], 503)]);
+        $failedQuery = 'Provider failure '.Str::uuid();
         $providerException = null;
         try {
-            app(MappingService::class)->geocode('Ayala Avenue Makati');
+            app(MappingService::class)->geocode($failedQuery, false);
         } catch (\Throwable $e) {
             $providerException = $e;
         }
         $this->assertNotNull($providerException);
         $this->assertStringContainsString('unavailable', $providerException->getMessage());
+    }
 
+    public function test_provider_connection_failure_is_handled(): void
+    {
         Http::fake(['*' => Http::failedConnection()]);
+        $timeoutQuery = 'Provider timeout '.Str::uuid();
         $timeoutException = null;
         try {
-            app(MappingService::class)->geocode('Ayala Avenue Makati Timeout');
+            app(MappingService::class)->geocode($timeoutQuery, false);
         } catch (\Throwable $e) {
             $timeoutException = $e;
         }

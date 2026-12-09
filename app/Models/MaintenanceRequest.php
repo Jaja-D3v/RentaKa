@@ -11,4 +11,12 @@ class MaintenanceRequest extends Model
     {
         return ['completed_at' => 'datetime'];
     }
+    public function attachments()
+    {
+        return $this->hasMany(MaintenanceAttachment::class);
+    }
+    public function unit()
+    {
+        return $this->belongsTo(ApartmentUnit::class, 'apartment_unit_id');
+    }
 }

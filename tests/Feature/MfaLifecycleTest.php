@@ -19,13 +19,15 @@ class MfaLifecycleTest extends TestCase
 
     private function currentTotp(string $secret): string
     {
-        $method = new \ReflectionMethod(TotpService::class, 'code'); $method->setAccessible(true);
+        $method = new \ReflectionMethod(TotpService::class, 'code');
+        $method->setAccessible(true);
         return $method->invoke(new TotpService(), $secret, intdiv(time(), 30));
     }
 
     public function test_enrollment_requires_valid_totp_and_stores_an_encrypted_secret(): void
     {
-        $user = User::factory()->create(['role' => 'TENANT', 'status' => 'active']); $secret = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        $user = User::factory()->create(['role' => 'TENANT', 'status' => 'active']);
+        $secret = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
         $this->actingAs($user)->withSession(['mfa_enrollment_secret' => $secret, 'mfa_enrollment_expires_at' => now()->addMinutes(10)])->post(route('mfa.enroll.confirm'), ['code' => '000000'])->assertStatus(422);
         $this->actingAs($user)->withSession(['mfa_enrollment_secret' => $secret, 'mfa_enrollment_expires_at' => now()->addMinutes(10)])->post(route('mfa.enroll.confirm'), ['code' => $this->currentTotp($secret)])->assertOk();
         $this->assertNotSame($secret, $user->fresh()->getRawOriginal('mfa_secret'));
@@ -33,7 +35,8 @@ class MfaLifecycleTest extends TestCase
 
     public function test_totp_time_step_cannot_be_replayed(): void
     {
-        $user = $this->mfaUser(); $code = $this->currentTotp($user->mfa_secret);
+        $user = $this->mfaUser();
+        $code = $this->currentTotp($user->mfa_secret);
         $this->actingAs($user)->post(route('mfa.verify'), ['code' => $code])->assertRedirect(route('dashboard'));
         $this->actingAs($user)->post(route('mfa.verify'), ['code' => $code])->assertSessionHasErrors('code');
     }

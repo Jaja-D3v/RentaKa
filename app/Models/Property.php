@@ -19,4 +19,8 @@ class Property extends Model
     {
         return $this->hasMany(ApartmentUnit::class);
     }
+    public function landlord()
+    {
+        return $this->belongsTo(Landlord::class);
+    }
 }

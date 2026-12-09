@@ -49,6 +49,7 @@ return [
         'nominatim_email' => env('NOMINATIM_EMAIL'),
         'nominatim_user_agent' => env('NOMINATIM_USER_AGENT', 'RentSpace/1.0'),
         'google_directions_url' => 'https://www.google.com/maps/dir/?api=1',
+        'routing_url' => env('ROUTING_URL', 'https://router.project-osrm.org'),
     ],
 
 ];

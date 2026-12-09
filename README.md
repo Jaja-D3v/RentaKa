@@ -1,8 +1,12 @@
 # RentSpace
 
+See `NOTIFICATION_AND_MAINTENANCE_GUIDE.md`, `MEDIA_MANAGEMENT_GUIDE.md`, and `UI_UX_STYLE_GUIDE.md` for the current notification, maintenance, media, and interface conventions.
+
 Laravel 12 foundation for public apartment discovery, isolated landlord workspaces, tenant billing, cash confirmations, and secure payment-webhook intake.
 
 Implemented: normalized core schema, role/workspace middleware, landlord applications, dynamic listings, dashboards, property/unit management, cash request/confirmation, and HMAC/replay-protected webhook intake. See [installation](docs/INSTALLATION.md), [ERD](docs/DATABASE_ERD.md), and [security guide](docs/SECURITY_GUIDE.md).
+
+Mapping: landlords select and confirm property coordinates on an interactive Leaflet map; published mapped listings expose a public destination map, OSRM driving directions, and a Google Maps fallback. See [public mapping and routing](PUBLIC_MAPPING_AND_ROUTING.md).
 
 Live GCash is intentionally disabled until provider-approved merchant settlements, Checkout validation, and reconciliation are completed. Before production, complete TOTP, invitations, invoice scheduling, receipt/notification/reporting interfaces, file handling, and the full test suite.
 

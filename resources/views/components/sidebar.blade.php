@@ -10,6 +10,9 @@
             <a href="{{ route('landlord.properties') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rentspace-muted transition hover:bg-rentspace-paper hover:text-rentspace-ink">
                 <i data-lucide="building-2" aria-hidden="true"></i><span>Properties</span>
             </a>
+            <a href="{{ route('landlord.listings') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rentspace-muted transition hover:bg-rentspace-paper hover:text-rentspace-ink">
+                <i data-lucide="list" aria-hidden="true"></i><span>My Listings</span>
+            </a>
             <a href="{{ route('landlord.maintenance') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rentspace-muted transition hover:bg-rentspace-paper hover:text-rentspace-ink">
                 <i data-lucide="wrench" aria-hidden="true"></i><span>Maintenance</span>
             </a>

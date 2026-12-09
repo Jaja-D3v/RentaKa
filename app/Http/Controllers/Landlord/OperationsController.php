@@ -16,7 +16,7 @@ class OperationsController extends Controller
     public function property(Request $request, Property $property)
     {
         abort_unless($property->landlord_id === $request->attributes->get('landlord_id'), 404);
-        $property->load(['units.listing', 'units' => fn ($query) => $query->latest()]);
+        $property->load(['units.listing', 'units.images', 'units' => fn ($query) => $query->latest()]);
         $leases = Lease::where('landlord_id', $property->landlord_id)
             ->whereHas('unit', fn ($query) => $query->where('property_id', $property->id))
             ->with('tenant', 'unit')

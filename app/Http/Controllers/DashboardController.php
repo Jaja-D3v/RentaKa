@@ -24,7 +24,7 @@ class DashboardController extends Controller
         $payments = Payment::where('tenant_user_id', $u->id)->where('status', 'paid')->latest('paid_at')->limit(20)->get();
         $receipts = Receipt::whereHas('payment', fn ($query) => $query->where('tenant_user_id', $u->id))->latest()->limit(20)->get();
         return view('tenant.dashboard', [
-            'invoices' => Invoice::whereHas('lease', fn($q) => $q->where('tenant_user_id', $u->id))->whereIn('status', ['unpaid', 'partially_paid'])->get(),
+            'invoices' => Invoice::whereHas('lease', fn($q) => $q->where('tenant_user_id', $u->id))->whereIn('status', ['unpaid', 'partially_paid', 'overdue'])->get(),
             'payments' => $payments,
             'receipts' => $receipts,
         ]);

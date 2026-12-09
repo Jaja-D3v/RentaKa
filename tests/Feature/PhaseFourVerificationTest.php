@@ -51,6 +51,9 @@ class PhaseFourVerificationTest extends TestCase
             'name' => '<script>alert(1)</script>',
             'address' => '2 Test Street',
             'city' => 'Quezon City',
+            'latitude' => 14.6760,
+            'longitude' => 121.0437,
+            'location_confirmed' => 1,
             'landlord_id' => 999999,
         ])->assertRedirect();
 
@@ -63,7 +66,7 @@ class PhaseFourVerificationTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false);
 
         $this->actingAs($w['owner'])->withSession(['landlord_id' => $w['landlord']->id])
-            ->post('/landlord/properties/'.$property->id.'/units', [
+            ->post('/landlord/properties/' . $property->id . '/units', [
                 'unit_code' => 'U-202',
                 'monthly_rent' => 18000,
                 'bedrooms' => 2,
@@ -165,11 +168,11 @@ class PhaseFourVerificationTest extends TestCase
         ];
         $payload = json_encode($payloadData);
         $timestamp = (string) time();
-        $signature = hash_hmac('sha256', $timestamp.'.'.$payload, 'phase4-secret');
+        $signature = hash_hmac('sha256', $timestamp . '.' . $payload, 'phase4-secret');
 
-        $this->post('/webhooks/paymongo', [], ['HTTP_PAYMONGO-SIGNATURE' => 't='.$timestamp.',te=bad'])->assertStatus(401);
-        $this->call('POST', '/webhooks/paymongo', [], [], [], ['HTTP_PAYMONGO-SIGNATURE' => 't='.$timestamp.',te='.$signature, 'CONTENT_TYPE' => 'application/json'], $payload)->assertOk();
-        $this->call('POST', '/webhooks/paymongo', [], [], [], ['HTTP_PAYMONGO-SIGNATURE' => 't='.$timestamp.',te='.$signature, 'CONTENT_TYPE' => 'application/json'], $payload)->assertOk();
+        $this->post('/webhooks/paymongo', [], ['HTTP_PAYMONGO-SIGNATURE' => 't=' . $timestamp . ',te=bad'])->assertStatus(401);
+        $this->call('POST', '/webhooks/paymongo', [], [], [], ['HTTP_PAYMONGO-SIGNATURE' => 't=' . $timestamp . ',te=' . $signature, 'CONTENT_TYPE' => 'application/json'], $payload)->assertOk();
+        $this->call('POST', '/webhooks/paymongo', [], [], [], ['HTTP_PAYMONGO-SIGNATURE' => 't=' . $timestamp . ',te=' . $signature, 'CONTENT_TYPE' => 'application/json'], $payload)->assertOk();
 
         $this->assertDatabaseCount('payment_webhook_events', 1);
         $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'paid']);

@@ -11,7 +11,8 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('notifications') }}" class="grid size-10 place-items-center rounded-lg border border-rentspace-line text-rentspace-muted transition hover:bg-rentspace-paper" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i></a>
+            @php($unreadNotifications = auth()->user()->unreadNotifications()->count())
+            <a href="{{ route('notifications') }}" class="relative grid size-10 place-items-center rounded-lg border border-rentspace-line text-rentspace-muted transition hover:bg-rentspace-paper" aria-label="Notifications{{ $unreadNotifications ? ', '.$unreadNotifications.' unread' : '' }}"><i data-lucide="bell" aria-hidden="true"></i>@if($unreadNotifications)<span class="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-rentspace-green px-1 text-xs font-bold text-white">{{ min($unreadNotifications, 99) }}</span>@endif</a>
             <form method="post" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="inline-flex h-10 items-center gap-2 rounded-lg border border-rentspace-line px-3 text-sm font-semibold text-rentspace-ink transition hover:bg-rentspace-paper">

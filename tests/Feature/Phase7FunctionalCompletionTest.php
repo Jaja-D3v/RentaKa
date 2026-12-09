@@ -33,10 +33,10 @@ class Phase7FunctionalCompletionTest extends TestCase
         $property = Property::create(['landlord_id' => $landlord->id, 'name' => 'Phase7 Property', 'address' => '1 Test', 'city' => 'Manila']);
         $unit = ApartmentUnit::create(['landlord_id' => $landlord->id, 'property_id' => $property->id, 'unit_code' => 'P7-101', 'monthly_rent_centavos' => 1200000, 'availability_status' => 'occupied']);
         $lease = Lease::create(['landlord_id' => $landlord->id, 'apartment_unit_id' => $unit->id, 'tenant_user_id' => $tenant->id, 'start_date' => '2026-01-01', 'end_date' => '2026-12-31', 'due_day' => 5, 'monthly_rent_centavos' => 1200000, 'status' => 'active']);
-        $invoice = Invoice::create(['landlord_id' => $landlord->id, 'lease_id' => $lease->id, 'invoice_number' => 'P7-INV-'.$suffix, 'billing_period' => '2026-12-01', 'issue_date' => '2026-12-01', 'due_date' => '2026-12-05', 'total_centavos' => 1200000, 'balance_centavos' => 0, 'status' => 'paid']);
-        $payment = Payment::create(['landlord_id' => $landlord->id, 'tenant_user_id' => $tenant->id, 'method' => 'cash', 'status' => 'paid', 'amount_centavos' => 1200000, 'provider_reference' => 'P7-CASH-'.$suffix, 'paid_at' => now()]);
+        $invoice = Invoice::create(['landlord_id' => $landlord->id, 'lease_id' => $lease->id, 'invoice_number' => 'P7-INV-' . $suffix, 'billing_period' => '2026-12-01', 'issue_date' => '2026-12-01', 'due_date' => '2026-12-05', 'total_centavos' => 1200000, 'balance_centavos' => 0, 'status' => 'paid']);
+        $payment = Payment::create(['landlord_id' => $landlord->id, 'tenant_user_id' => $tenant->id, 'method' => 'cash', 'status' => 'paid', 'amount_centavos' => 1200000, 'provider_reference' => 'P7-CASH-' . $suffix, 'paid_at' => now()]);
         DB::table('payment_allocations')->insert(['payment_id' => $payment->id, 'invoice_id' => $invoice->id, 'amount_centavos' => 1200000, 'created_at' => now(), 'updated_at' => now()]);
-        $receipt = Receipt::create(['payment_id' => $payment->id, 'receipt_number' => 'P7-RCP-'.$suffix]);
+        $receipt = Receipt::create(['payment_id' => $payment->id, 'receipt_number' => 'P7-RCP-' . $suffix]);
         return compact('landlord', 'owner', 'tenant', 'property', 'unit', 'lease', 'invoice', 'payment', 'receipt');
     }
 
@@ -63,7 +63,7 @@ class Phase7FunctionalCompletionTest extends TestCase
     {
         $f = $this->fixture();
         $this->actingAs($f['owner'])->withSession(['landlord_id' => $f['landlord']->id])
-            ->get(route('landlord.tenants').'?q='.$f['tenant']->email)
+            ->get(route('landlord.tenants') . '?q=' . $f['tenant']->email)
             ->assertOk()
             ->assertSee($f['tenant']->email);
         $this->actingAs($f['owner'])->withSession(['landlord_id' => $f['landlord']->id])
@@ -119,8 +119,8 @@ class Phase7FunctionalCompletionTest extends TestCase
         foreach ($events as $id => $type) {
             $payload = json_encode(['data' => ['id' => $id, 'attributes' => ['type' => $type, 'reference_number' => 'RS-PAY-P7']]]);
             $timestamp = (string) time();
-            $signature = hash_hmac('sha256', $timestamp.'.'.$payload, 'phase7-secret');
-            $this->call('POST', '/webhooks/paymongo', [], [], [], ['HTTP_PAYMONGO-SIGNATURE' => 't='.$timestamp.',te='.$signature, 'CONTENT_TYPE' => 'application/json'], $payload)->assertOk();
+            $signature = hash_hmac('sha256', $timestamp . '.' . $payload, 'phase7-secret');
+            $this->call('POST', '/webhooks/paymongo', [], [], [], ['HTTP_PAYMONGO-SIGNATURE' => 't=' . $timestamp . ',te=' . $signature, 'CONTENT_TYPE' => 'application/json'], $payload)->assertOk();
         }
         $this->assertDatabaseCount('payment_webhook_events', 3);
         $this->assertContains($f['payment']->fresh()->status, ['failed', 'reversed']);
