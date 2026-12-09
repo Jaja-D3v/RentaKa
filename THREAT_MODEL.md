@@ -1,0 +1,16 @@
+# RentSpace threat model
+
+| Threat                          | Asset / impact                         | Current control                                                                          | Remaining risk / test                                                                                       |
+| ------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Cross-workspace access          | Landlord and tenant data disclosure    | Workspace middleware and scoped controllers                                              | Every new endpoint needs a scope test. `WorkspaceIsolationTest` covers property listing.                    |
+| Privileged account misuse       | Platform-wide account changes          | Session-bound TOTP MFA, recovery-code hashing/consumption, mandatory Super Admin MFA, confirmation UI, audit record | Physical recovery-code theft and clock drift remain risks; MFA lifecycle tests cover recovery and disabling. |
+| Suspicious requests             | Incident response delay                | Correlation ID and sanitized Security Center event records                               | Event listeners for every listed category remain to be implemented.                                         |
+| Payment webhook spoofing/replay | Incorrect invoice settlement           | HMAC signature check, timestamp window, provider event uniqueness, atomic allocation     | Reconciliation and provider merchant validation remain incomplete.                                          |
+| Sensitive log disclosure        | Credentials or attack payload exposure | Security UI renders escaped Blade output and stores summaries rather than request bodies | Exception-log writer and retention/rotation settings remain incomplete.                                     |
+| Receipt disclosure              | Tenant financial record exposure        | Tenant owner and landlord workspace checks plus paid-status gate | PDF endpoint access should remain behind signed/session auth; file storage is not yet persistent. |
+| Payment reconciliation          | Failed/reversed/duplicate settlement     | HMAC validation, event uniqueness, lock-based confirmation, terminal-state handling | Provider-level reversal/reconciliation details require merchant-approved sandbox/live validation. |
+| Notification data disclosure    | Cross-user notification access          | Notifications are scoped through the authenticated user's morphMany relation | Bulk read and direct read ownership tests verify only the account owner can mutate notifications. |
+| Map provider abuse              | Excessive third-party requests, address disclosure | User-triggered Nominatim endpoints, one-request-per-minute throttle, 30-day cache, configurable providers | Public Nominatim/OSM demo services require production policy review or self-hosting. |
+| Coordinate tampering            | Incorrect property location disclosure  | Range validation and landlord workspace ownership checks | Public listings expose only landlord-saved coordinates. |
+
+This document is a working risk record, not a claim that all attacks are detected or prevented.

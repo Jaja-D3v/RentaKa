@@ -40,6 +40,17 @@ class PayMongoWebhookController extends Controller
                 if ($invoice && $invoice->lease->tenant_user_id === $payment->tenant_user_id) $payments->confirm($payment, $invoice, $amount, 0);
             }
         }
+        $reference = data_get($payload, 'data.attributes.data.attributes.reference_number')
+            ?? data_get($payload, 'data.attributes.data.reference_number')
+            ?? data_get($payload, 'data.attributes.reference_number');
+        $payment = $reference ? Payment::where('provider_reference', $reference)->where('method', 'gcash')->first() : null;
+        if ($payment) {
+            if (str_contains(strtolower($type), 'failed') || str_contains(strtolower($type), 'cancelled') || str_contains(strtolower($type), 'expired')) {
+                $payments->markFailed($payment, 'GCash checkout ended without confirmed payment.');
+            } elseif (str_contains(strtolower($type), 'reversed') || str_contains(strtolower($type), 'refund')) {
+                $payments->reverse($payment, 'GCash payment was reversed or refunded.');
+            }
+        }
         DB::table('payment_webhook_events')->where('provider_event_id', $eventId)->update(['status' => 'processed', 'processed_at' => now(), 'updated_at' => now()]);
         return response()->json(['received' => true]);
     }

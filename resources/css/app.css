@@ -1,3 +1,63 @@
-@import './base/variables.css';
-@import './components/forms.css';
-@import './pages/rentspace.css';
+@import "@fontsource-variable/inter";
+@import "leaflet/dist/leaflet.css";
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --color-rentspace-ink: #172C28;
+    --color-rentspace-green: #175E49;
+    --color-rentspace-lime: #D7EF9F;
+    --color-rentspace-paper: #F8F8F2;
+    --color-rentspace-muted: #64736C;
+    --color-rentspace-line: #E2E5DC;
+    --shadow-rentspace-card: 0 1px 2px rgb(23 44 40 / 0.04), 0 8px 24px rgb(23 44 40 / 0.04);
+}
+
+:root {
+    color-scheme: light;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: #F8F8F2;
+    color: #172C28;
+    font-family: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 3px solid rgb(215 239 159 / 0.95);
+    outline-offset: 2px;
+}
+
+[data-lucide] {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 1.8;
+}
+
+@keyframes rentspace-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.rentspace-enter {
+    animation: rentspace-enter 320ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.rentspace-enter-delay {
+    animation-delay: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+    }
+}

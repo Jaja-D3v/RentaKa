@@ -1,13 +1,27 @@
-@extends('layouts.app') @section('content')<section class="section detail">
-    <p class="eyebrow">{{ $listing->unit->property->city }}</p>
-    <h1>{{ $listing->title }}</h1>
-    <p>{{ $listing->description }}</p>
-    <dl>
-        <dt>Monthly rent</dt>
-        <dd>₱{{ number_format($listing->unit->monthly_rent_centavos/100,2) }}</dd>
-        <dt>Bedrooms</dt>
-        <dd>{{ $listing->unit->bedrooms }}</dd>
-        <dt>Address</dt>
-        <dd>{{ $listing->unit->property->address }}</dd>
-    </dl><a class="button" href="mailto:?subject={{ urlencode('Inquiry: '.$listing->title) }}">Inquire about this home</a>
-</section>@endsection
+@extends('layouts.app')
+@section('content')
+<main class="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-sm"><a href="{{ route('home') }}" class="text-rentspace-muted">Apartments</a><i data-lucide="chevron-right" class="size-4 text-rentspace-muted" aria-hidden="true"></i><span class="font-semibold">{{ $listing->unit->property->city }}</span></nav>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div>
+            <div class="grid min-h-72 place-items-center rounded-xl border border-rentspace-line bg-rentspace-lime/35 shadow-rentspace-card rentspace-enter"><div class="text-center"><div class="mx-auto grid size-16 place-items-center rounded-full bg-white text-rentspace-green"><i data-lucide="building-2" aria-hidden="true"></i></div><p class="mt-3 text-sm font-semibold text-rentspace-green">{{ $listing->unit->unit_type }}</p></div></div>
+            <div class="mt-6"><x-property-map :property="$listing->unit->property" height="h-72" /></div>
+            <div class="mt-6"><p class="text-xs font-bold uppercase tracking-[0.16em] text-rentspace-green">{{ $listing->unit->property->city }}</p><h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{{ $listing->title }}</h1><p class="mt-4 max-w-3xl leading-7 text-rentspace-muted">{{ $listing->description ?: 'Contact the landlord for more details about this apartment.' }}</p></div>
+        </div>
+        <aside>
+            <x-card class="sticky top-24 p-5">
+                <p class="text-sm text-rentspace-muted">Monthly rent</p><p class="mt-1 text-3xl font-semibold">₱{{ number_format($listing->unit->monthly_rent_centavos/100,2) }}</p>
+                <dl class="mt-6 divide-y divide-rentspace-line border-y border-rentspace-line">
+                    <div class="flex justify-between py-3 text-sm"><dt class="text-rentspace-muted">Bedrooms</dt><dd class="font-semibold">{{ $listing->unit->bedrooms }}</dd></div>
+                    <div class="flex justify-between py-3 text-sm"><dt class="text-rentspace-muted">Bathrooms</dt><dd class="font-semibold">{{ $listing->unit->bathrooms }}</dd></div>
+                    <div class="flex justify-between gap-4 py-3 text-sm"><dt class="text-rentspace-muted">Address</dt><dd class="text-right font-semibold">{{ $listing->unit->property->address }}</dd></div>
+                </dl>
+                <a class="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-rentspace-green px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#124936]" href="mailto:?subject={{ urlencode('Inquiry: '.$listing->title) }}"><i data-lucide="mail" aria-hidden="true"></i>Inquire about this home</a>
+                @if(!is_null($listing->unit->property->latitude) && !is_null($listing->unit->property->longitude))
+                    <a class="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-rentspace-line bg-white px-4 py-2 text-sm font-semibold text-rentspace-ink transition hover:bg-rentspace-paper" target="_blank" rel="noopener noreferrer" href="{{ config('services.mapping.google_directions_url') }}&destination={{ urlencode($listing->unit->property->latitude.','.$listing->unit->property->longitude) }}"><i data-lucide="arrow-right" aria-hidden="true"></i>Get directions</a>
+                @endif
+            </x-card>
+        </aside>
+    </div>
+</main>
+@endsection

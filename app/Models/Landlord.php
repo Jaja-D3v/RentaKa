@@ -11,4 +11,8 @@ class Landlord extends Model
     {
         return $this->hasMany(Property::class);
     }
+    public function members()
+    {
+        return $this->hasMany(LandlordMembership::class);
+    }
 }

@@ -17,7 +17,15 @@ class PropertyController extends Controller
     }
     public function store(Request $r)
     {
-        $d = $r->validate(['name' => 'required|max:120', 'address' => 'required|max:255', 'city' => 'required|max:120', 'description' => 'nullable|max:2000']);
+        $d = $r->validate([
+            'name' => 'required|max:120',
+            'address' => 'required|max:255',
+            'city' => 'required|max:120',
+            'description' => 'nullable|max:2000',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+        ]);
+        if (isset($d['latitude'], $d['longitude'])) $d['geocoded_at'] = now();
         $d['landlord_id'] = $r->attributes->get('landlord_id');
         Property::create($d);
         return back()->with('status', 'Property added.');

@@ -14,8 +14,11 @@ class CashPaymentController extends Controller
     {
         $landlordId = $r->attributes->get('landlord_id');
         abort_unless($payment->landlord_id === $landlordId && $payment->method === 'cash', 404);
-        $invoice = Invoice::where('landlord_id', $landlordId)->findOrFail($r->integer('invoice_id'));
         $d = $r->validate(['invoice_id' => 'required|integer', 'amount' => 'required|numeric|min:0.01']);
+        $invoice = Invoice::where('landlord_id', $landlordId)
+            ->whereHas('lease', fn ($query) => $query->where('tenant_user_id', $payment->tenant_user_id))
+            ->findOrFail($d['invoice_id']);
+        abort_unless($payment->allocations()->where('invoice_id', $invoice->id)->exists(), 404);
         $service->confirm($payment, $invoice, (int)round($d['amount'] * 100), $r->user()->id);
         return back()->with('status', 'Cash payment confirmed and receipt data recorded.');
     }

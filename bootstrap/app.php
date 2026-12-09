@@ -11,9 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(\App\Http\Middleware\AssignCorrelationId::class);
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
             'workspace' => \App\Http\Middleware\EnsureWorkspace::class,
+            'mfa.verified' => \App\Http\Middleware\EnsureMfaVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

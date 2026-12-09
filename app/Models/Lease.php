@@ -15,4 +15,8 @@ class Lease extends Model
     {
         return $this->belongsTo(ApartmentUnit::class, 'apartment_unit_id');
     }
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }

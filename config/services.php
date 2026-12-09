@@ -42,4 +42,13 @@ return [
         'live_mode' => env('PAYMONGO_LIVE_MODE', false),
     ],
 
+    'mapping' => [
+        'tile_url' => env('MAP_TILE_URL', 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'tile_attribution' => env('MAP_TILE_ATTRIBUTION', '&copy; OpenStreetMap contributors'),
+        'nominatim_url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'),
+        'nominatim_email' => env('NOMINATIM_EMAIL'),
+        'nominatim_user_agent' => env('NOMINATIM_USER_AGENT', 'RentSpace/1.0'),
+        'google_directions_url' => 'https://www.google.com/maps/dir/?api=1',
+    ],
+
 ];

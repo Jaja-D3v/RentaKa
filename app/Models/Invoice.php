@@ -11,4 +11,8 @@ class Invoice extends Model
     {
         return $this->belongsTo(Lease::class);
     }
+    public function allocations()
+    {
+        return $this->hasMany(PaymentAllocation::class);
+    }
 }

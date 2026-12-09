@@ -1,20 +1,78 @@
 <!doctype html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>RentSpace</title>@unless(app()->environment('testing'))@vite(['resources/css/app.css'])@endunless
 </head>
-
-<body>
-    <header class="nav"><a href="{{ route('home') }}" class="brand">Rent<span>Space</span></a>
-        <nav><a href="{{ route('home') }}">Find apartments</a>@auth <a href="{{ route('dashboard') }}">Dashboard</a>
-            <form method="post" action="{{ route('logout') }}">@csrf<button class="link-button">Sign out</button></form>@else <a href="{{ route('login') }}">Sign in</a><a class="button" href="{{ route('landlords.register') }}">List your space</a>@endauth
-        </nav>
+<body class="min-h-screen antialiased">
+@auth
+    @if(request()->routeIs(['home', 'listings.show', 'login', 'landlords.register', 'invitations.accept', 'mfa.*']))
+        <header class="flex items-center justify-between border-b border-rentspace-line bg-white px-6 py-4">
+            <a href="{{ route('home') }}" class="text-xl font-semibold tracking-tight text-rentspace-ink">Rent<span class="text-rentspace-green">Space</span></a>
+            <nav class="flex items-center gap-4 text-sm">
+                <a href="{{ route('home') }}">Find apartments</a>
+                <a href="{{ route('dashboard') }}" class="font-semibold">Dashboard</a>
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="text-rentspace-muted">Sign out</button></form>
+            </nav>
+        </header>
+        <main>@if(session('status'))<p class="mx-auto max-w-4xl rounded-lg bg-rentspace-lime p-4">{{ session('status') }}</p>@endif @yield('content')</main>
+    @elseif(auth()->user()->role === 'ADMIN')
+        <div class="min-h-screen bg-rentspace-paper">
+            <x-sidebar />
+            <div class="lg:pl-64">
+                <x-top-navigation />
+                <main class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    @if(session('status'))
+                        <x-alert type="success" class="mb-5">{{ session('status') }}</x-alert>
+                    @endif
+                    @yield('content')
+                </main>
+            </div>
+        </div>
+    @elseif(auth()->user()->role === 'SUPER_ADMIN')
+        <div class="min-h-screen bg-rentspace-paper">
+            <x-super-admin-sidebar />
+            <div class="lg:pl-64">
+                <x-super-admin-top-navigation />
+                <main class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    @if(session('status'))
+                        <x-alert type="success" class="mb-5">{{ session('status') }}</x-alert>
+                    @endif
+                    @yield('content')
+                </main>
+            </div>
+        </div>
+    @elseif(auth()->user()->role === 'TENANT')
+        <div class="min-h-screen bg-rentspace-paper">
+            <x-tenant-sidebar />
+            <div class="lg:pl-64">
+                <x-tenant-top-navigation />
+                <main class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    @if(session('status'))
+                        <x-alert type="success" class="mb-5">{{ session('status') }}</x-alert>
+                    @endif
+                    @yield('content')
+                </main>
+            </div>
+        </div>
+    @else
+        <header class="flex items-center justify-between border-b border-rentspace-line bg-white px-6 py-4">
+            <a href="{{ route('home') }}" class="text-xl font-semibold tracking-tight text-rentspace-ink">Rent<span class="text-rentspace-green">Space</span></a>
+            <nav class="flex items-center gap-4 text-sm"><a href="{{ route('dashboard') }}" class="font-semibold">Dashboard</a>
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="text-rentspace-muted">Sign out</button></form>
+            </nav>
+        </header>
+        <main>@if(session('status'))<p class="mx-auto max-w-4xl rounded-lg bg-rentspace-lime p-4">{{ session('status') }}</p>@endif @yield('content')</main>
+    @endif
+@else
+    <header class="flex items-center justify-between border-b border-rentspace-line bg-white px-6 py-4">
+        <a href="{{ route('home') }}" class="text-xl font-semibold tracking-tight text-rentspace-ink">Rent<span class="text-rentspace-green">Space</span></a>
+        <nav class="flex items-center gap-4 text-sm"><a href="{{ route('home') }}">Find apartments</a><a href="{{ route('login') }}" class="font-semibold">Sign in</a><a class="rounded-lg bg-rentspace-green px-4 py-2 text-white" href="{{ route('landlords.register') }}">List your space</a></nav>
     </header>
-    <main>@if(session('status'))<p class="notice">{{ session('status') }}</p>@endif @yield('content')</main>
+    <main>@if(session('status'))<p class="mx-auto max-w-4xl rounded-lg bg-rentspace-lime p-4">{{ session('status') }}</p>@endif @yield('content')</main>
+@endauth
+@unless(app()->environment('testing'))@vite(['resources/js/app.js'])@endunless
 </body>
-
 </html>

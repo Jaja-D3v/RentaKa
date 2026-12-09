@@ -13,6 +13,17 @@ use App\Http\Controllers\Landlord\LeaseController;
 use App\Http\Controllers\Landlord\MaintenanceController;
 use App\Http\Controllers\Tenant\MaintenanceRequestController;
 use App\Http\Controllers\Webhooks\PayMongoWebhookController;
+use App\Http\Controllers\SuperAdmin\ManagementController;
+use App\Http\Controllers\SuperAdmin\SecurityCenterController;
+use App\Http\Controllers\MfaController;
+use App\Http\Controllers\AccountSettingsController;
+use App\Http\Controllers\Landlord\OperationsController;
+use App\Http\Controllers\Tenant\AccountController;
+use App\Http\Controllers\SuperAdmin\AuthenticationLogController;
+use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Landlord\TenantDirectoryController;
+use App\Http\Controllers\Landlord\MappingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicListingController::class, 'index'])->name('home');
@@ -20,14 +31,44 @@ Route::get('/apartments/{listing}', [PublicListingController::class, 'show'])->n
 Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login');
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
+Route::middleware('auth')->prefix('mfa')->name('mfa.')->group(function () {
+    Route::get('/enroll', [MfaController::class, 'enroll'])->name('enroll');
+    Route::post('/enroll', [MfaController::class, 'confirmEnrollment'])->middleware('throttle:6,1')->name('enroll.confirm');
+    Route::get('/challenge', [MfaController::class, 'challenge'])->name('challenge');
+    Route::post('/challenge', [MfaController::class, 'verify'])->middleware('throttle:6,1')->name('verify');
+    Route::get('/recovery-codes', [MfaController::class, 'recoveryForm'])->middleware('mfa.verified')->name('recovery-codes');
+    Route::post('/recovery-codes', [MfaController::class, 'regenerateRecoveryCodes'])->middleware(['mfa.verified', 'throttle:5,1'])->name('recovery-codes.regenerate');
+    Route::get('/disable', [MfaController::class, 'disableForm'])->middleware('mfa.verified')->name('disable');
+    Route::post('/disable', [MfaController::class, 'disable'])->middleware(['mfa.verified', 'throttle:5,1'])->name('disable.confirm');
+    Route::post('/replace', [MfaController::class, 'replace'])->middleware(['mfa.verified', 'throttle:5,1'])->name('replace');
+});
 Route::get('/landlords/register', [AuthController::class, 'landlordForm'])->name('landlords.register');
 Route::post('/landlords/register', [AuthController::class, 'landlordStore']);
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])->name('invitations.accept');
 Route::post('/invitations/{token}', [InvitationController::class, 'accept']);
-Route::middleware(['auth', 'workspace'])->group(function () {
+Route::middleware(['auth', 'workspace', 'mfa.verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/account/settings', [AccountSettingsController::class, 'edit'])->name('account.settings');
+    Route::patch('/account/settings', [AccountSettingsController::class, 'update'])->name('account.settings.update');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::middleware('role:SUPER_ADMIN')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/landlords', [ManagementController::class, 'landlords'])->name('landlords');
+        Route::patch('/landlords/{landlord}', [ManagementController::class, 'update'])->name('landlords.update');
+        Route::get('/security-center', [SecurityCenterController::class, 'index'])->name('security');
+        Route::patch('/security-center/{event}', [SecurityCenterController::class, 'update'])->name('security.update');
+        Route::get('/authentication-logs', [AuthenticationLogController::class, 'index'])->name('authentication-logs');
+    });
     Route::middleware('role:ADMIN')->prefix('landlord')->name('landlord.')->group(function () {
         Route::get('/properties', [PropertyController::class, 'index'])->name('properties');
+        Route::get('/properties/{property}', [OperationsController::class, 'property'])->name('properties.show');
+        Route::get('/leases', [OperationsController::class, 'leases'])->name('leases');
+        Route::get('/leases/{lease}', [OperationsController::class, 'lease'])->name('leases.show');
+        Route::get('/invoices', [OperationsController::class, 'invoices'])->name('invoices');
+        Route::get('/invoices/{invoice}', [OperationsController::class, 'invoice'])->name('invoices.show');
+        Route::get('/reports', [OperationsController::class, 'reports'])->name('reports');
+        Route::get('/reports/export', [OperationsController::class, 'export'])->name('reports.export');
         Route::post('/properties', [PropertyController::class, 'store']);
         Route::post('/properties/{property}/units', [PropertyController::class, 'unit']);
         Route::post('/units/{unit}/publish', [PropertyController::class, 'publish']);
@@ -37,10 +78,20 @@ Route::middleware(['auth', 'workspace'])->group(function () {
         Route::post('/leases/{lease}/terminate', [LeaseController::class, 'terminate'])->name('leases.terminate');
         Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance');
         Route::patch('/maintenance/{maintenance}', [MaintenanceController::class, 'update'])->name('maintenance.update');
+        Route::get('/tenants', [TenantDirectoryController::class, 'index'])->name('tenants');
+        Route::get('/tenants/{tenant}', [TenantDirectoryController::class, 'show'])->name('tenants.show');
+        Route::post('/mapping/geocode', [MappingController::class, 'geocode'])->middleware('throttle:1,1')->name('mapping.geocode');
+        Route::post('/mapping/reverse', [MappingController::class, 'reverse'])->middleware('throttle:1,1')->name('mapping.reverse');
+        Route::patch('/properties/{property}/location', [MappingController::class, 'location'])->name('properties.location');
+        Route::get('/receipts/{receipt}/download', [ReceiptController::class, 'landlord'])->name('receipts.landlord.download');
     });
     Route::middleware('role:TENANT')->post('/invoices/{invoice}/cash', [PaymentController::class, 'cash'])->name('tenant.invoices.cash');
     Route::middleware('role:TENANT')->post('/invoices/{invoice}/gcash', [GcashCheckoutController::class, 'store'])->name('tenant.invoices.gcash');
+    Route::middleware('role:TENANT')->get('/leases', [AccountController::class, 'leases'])->name('tenant.leases');
+    Route::middleware('role:TENANT')->get('/leases/{lease}', [AccountController::class, 'lease'])->name('tenant.leases.show');
+    Route::middleware('role:TENANT')->get('/invoices/{invoice}', [AccountController::class, 'invoice'])->name('tenant.invoices.show');
     Route::middleware('role:TENANT')->get('/maintenance', [MaintenanceRequestController::class, 'index'])->name('tenant.maintenance');
     Route::middleware('role:TENANT')->post('/maintenance', [MaintenanceRequestController::class, 'store']);
+    Route::middleware('role:TENANT')->get('/receipts/{receipt}/download', [ReceiptController::class, 'tenant'])->name('receipts.tenant.download');
 });
 Route::post('/webhooks/paymongo', PayMongoWebhookController::class)->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])->name('webhooks.paymongo');

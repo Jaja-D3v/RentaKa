@@ -25,6 +25,7 @@ class User extends Authenticatable
         'role',
         'status',
         'mfa_secret',
+        'mfa_recovery_codes', 'mfa_confirmed_at', 'mfa_last_verified_at', 'mfa_last_totp_step', 'suspended_at',
     ];
 
     /**
@@ -47,6 +48,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'mfa_secret' => 'encrypted', 'mfa_confirmed_at' => 'datetime', 'mfa_last_verified_at' => 'datetime', 'suspended_at' => 'datetime',
         ];
     }
 

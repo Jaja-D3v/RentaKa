@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('content')
+<x-page-header eyebrow="Tenant portal" title="Lease #{{ $lease->id }}" description="{{ $lease->unit->property->name }} · Unit {{ $lease->unit->unit_code }}">
+<x-slot:breadcrumbs><a href="{{ route('tenant.leases') }}">Lease</a><i data-lucide="chevron-right" class="size-3" aria-hidden="true"></i><span>Lease #{{ $lease->id }}</span></x-slot:breadcrumbs>
+</x-page-header>
+<section class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+<x-card class="overflow-hidden"><div class="border-b border-rentspace-line px-5 py-4"><h2 class="font-semibold">Lease invoices</h2></div>@forelse($lease->invoices as $invoice)<div class="flex items-center gap-4 border-b border-rentspace-line px-5 py-4 last:border-0"><div class="min-w-0 flex-1"><p class="font-semibold">{{ $invoice->invoice_number }}</p><p class="text-sm text-rentspace-muted">Due {{ $invoice->due_date }}</p></div><p class="font-semibold">₱{{ number_format($invoice->balance_centavos/100,2) }}</p><a href="{{ route('tenant.invoices.show',$invoice) }}" class="text-sm font-semibold text-rentspace-green">View</a></div>@empty<x-empty-state title="No invoices" description="Invoices will appear here." />@endforelse</x-card>
+<x-card class="h-fit p-5"><h2 class="font-semibold">Lease terms</h2><dl class="mt-4 divide-y divide-rentspace-line border-y border-rentspace-line text-sm"><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Property</dt><dd class="font-semibold">{{ $lease->unit->property->name }}</dd></div><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Unit</dt><dd>{{ $lease->unit->unit_code }}</dd></div><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Start</dt><dd>{{ $lease->start_date }}</dd></div><div class="flex justify-between py-3"><dt class="text-rentspace-muted">End</dt><dd>{{ $lease->end_date }}</dd></div><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Monthly rent</dt><dd class="font-semibold">₱{{ number_format($lease->monthly_rent_centavos/100,2) }}</dd></div></dl></x-card>
+</section>
+@endsection

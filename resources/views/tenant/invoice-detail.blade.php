@@ -1,0 +1,11 @@
+@extends('layouts.app')
+@section('content')
+<x-page-header eyebrow="Billing" title="{{ $invoice->invoice_number }}" description="Issued {{ $invoice->issue_date }} · Due {{ $invoice->due_date }}">
+<x-slot:breadcrumbs><a href="{{ route('tenant.leases') }}">Lease</a><i data-lucide="chevron-right" class="size-3" aria-hidden="true"></i><span>{{ $invoice->invoice_number }}</span></x-slot:breadcrumbs>
+<x-slot:actions><x-status-badge :tone="$invoice->status === 'paid' ? 'success' : 'warning'">{{ ucfirst(str_replace('_',' ', $invoice->status)) }}</x-status-badge></x-slot:actions>
+</x-page-header>
+<section class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+<x-card class="overflow-hidden"><div class="border-b border-rentspace-line px-5 py-4"><h2 class="font-semibold">Payment history</h2></div>@forelse($payments as $payment)<div class="flex items-center gap-4 border-b border-rentspace-line px-5 py-4 last:border-0"><div class="grid size-10 place-items-center rounded-lg bg-rentspace-lime/55 text-rentspace-green"><i data-lucide="circle-dollar-sign" aria-hidden="true"></i></div><div class="min-w-0 flex-1"><p class="font-semibold">{{ ucfirst($payment->method) }}</p><p class="text-sm text-rentspace-muted">{{ $payment->status }} · {{ optional($payment->paid_at)->format('M j, Y') ?: 'Pending' }}</p></div><p class="font-semibold">₱{{ number_format($payment->amount_centavos/100,2) }}</p></div>@empty<x-empty-state title="No payments" description="Confirmed payment activity will appear here." />@endforelse</x-card>
+<x-card class="h-fit p-5"><h2 class="font-semibold">Invoice summary</h2><dl class="mt-4 divide-y divide-rentspace-line border-y border-rentspace-line text-sm"><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Property</dt><dd class="font-semibold">{{ $invoice->lease->unit->property->name }}</dd></div><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Unit</dt><dd>{{ $invoice->lease->unit->unit_code }}</dd></div><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Total</dt><dd class="font-semibold">₱{{ number_format($invoice->total_centavos/100,2) }}</dd></div><div class="flex justify-between py-3"><dt class="text-rentspace-muted">Balance</dt><dd class="font-semibold">₱{{ number_format($invoice->balance_centavos/100,2) }}</dd></div></dl></x-card>
+</section>
+@endsection

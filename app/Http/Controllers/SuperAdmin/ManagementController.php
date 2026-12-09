@@ -1,0 +1,7 @@
+<?php
+namespace App\Http\Controllers\SuperAdmin;
+use App\Http\Controllers\Controller; use App\Models\Landlord; use App\Models\LandlordMembership; use App\Models\User; use App\Services\SecurityEventService; use Illuminate\Http\Request; use Illuminate\Support\Facades\DB; use Illuminate\Validation\Rule;
+class ManagementController extends Controller {
+ public function landlords(Request $r) { return view('super-admin.landlords',['landlords'=>Landlord::with('members.user')->when($r->filled('status'),fn($q)=>$q->where('status',$r->string('status')))->latest()->paginate(20)->withQueryString()]); }
+ public function update(Request $r, Landlord $landlord, SecurityEventService $security) { $d=$r->validate(['status'=>['required',Rule::in(['active','rejected','suspended'])],'reason'=>'nullable|string|max:500']); DB::transaction(function()use($landlord,$d,$r){$landlord->update(['status'=>$d['status']]); User::whereIn('id',LandlordMembership::where('landlord_id',$landlord->id)->pluck('user_id'))->update(['status'=>$d['status']==='active'?'active':$d['status'],'suspended_at'=>$d['status']==='suspended'?now():null]); DB::table('activity_logs')->insert(['actor_user_id'=>$r->user()->id,'landlord_id'=>$landlord->id,'action'=>'admin.landlord.'.$d['status'],'metadata'=>json_encode(['reason'=>$d['reason']??null]),'created_at'=>now(),'updated_at'=>now()]); }); $security->record($r,'admin_landlord_status_changed','medium','Landlord status changed to '.$d['status'],'Account state updated and action audited.'); return back()->with('status','Landlord account updated.'); }
+}
