@@ -67,9 +67,9 @@
         <main>@if(session('status'))<p class="mx-auto max-w-4xl rounded-lg bg-rentspace-lime p-4">{{ session('status') }}</p>@endif @yield('content')</main>
     @endif
 @else
-    <header class="flex items-center justify-between border-b border-rentspace-line bg-white px-6 py-4">
-        <a href="{{ route('home') }}" class="text-xl font-semibold tracking-tight text-rentspace-ink">Rent<span class="text-rentspace-green">Space</span></a>
-        <nav class="flex items-center gap-4 text-sm"><a href="{{ route('home') }}">Find apartments</a><a href="{{ route('login') }}" class="font-semibold">Sign in</a><a class="rounded-lg bg-rentspace-green px-4 py-2 text-white" href="{{ route('landlords.register') }}">List your space</a></nav>
+    <header class="public-nav" data-public-nav>
+        <div class="public-nav-bar"><a href="{{ route('home') }}" class="public-nav-brand">Rent<span>Space</span></a><nav class="public-nav-desktop" aria-label="Public navigation"><a href="{{ route('home') }}">Find apartments</a><a href="{{ route('login') }}">Sign in</a><a class="public-nav-primary" href="{{ route('landlords.register') }}">List your space</a></nav><button type="button" class="public-nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="public-nav-menu" data-public-nav-toggle><span></span><span></span></button></div>
+        <nav id="public-nav-menu" class="public-nav-mobile" aria-label="Mobile public navigation" hidden><a href="{{ route('home') }}">Find apartments</a><a href="{{ route('login') }}">Sign in</a><a class="public-nav-primary" href="{{ route('landlords.register') }}">List your space</a></nav>
     </header>
     <main>@if(session('status'))<p class="mx-auto max-w-4xl rounded-lg bg-rentspace-lime p-4">{{ session('status') }}</p>@endif @yield('content')</main>
 @endauth

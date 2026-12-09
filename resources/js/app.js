@@ -1,4 +1,6 @@
 import './bootstrap';
+import { initLandingAnimations } from './landing-animations';
+import { gsap } from 'gsap';
 import L from 'leaflet';
 import {
     Building2,
@@ -73,9 +75,14 @@ createIcons({
     },
 });
 
+initLandingAnimations();
+
 document.querySelector('[data-mobile-menu-button]')?.addEventListener('click', () => {
     document.querySelector('#mobile-navigation')?.classList.toggle('hidden');
 });
+
+const publicToggle=document.querySelector('[data-public-nav-toggle]'); const publicMenu=document.querySelector('#public-nav-menu');
+if(publicToggle&&publicMenu){const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;const close=()=>{publicToggle.setAttribute('aria-expanded','false');publicToggle.setAttribute('aria-label','Open navigation');publicMenu.dataset.open='false';if(reducedMotion){publicMenu.hidden=true;return;}gsap.to(publicMenu,{y:-8,autoAlpha:0,duration:.16,onComplete:()=>{publicMenu.hidden=true;gsap.set(publicMenu,{clearProps:'transform,opacity,visibility'})}})};publicToggle.addEventListener('click',()=>{const open=publicToggle.getAttribute('aria-expanded')!=='true';if(!open){close();return;}publicToggle.setAttribute('aria-expanded','true');publicToggle.setAttribute('aria-label','Close navigation');publicMenu.hidden=false;publicMenu.dataset.open='true';if(!reducedMotion)gsap.fromTo(publicMenu,{y:-8,autoAlpha:0},{y:0,autoAlpha:1,duration:.22,ease:'power2.out'});});publicMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));addEventListener('keydown',e=>{if(e.key==='Escape')close()});addEventListener('resize',()=>{if(innerWidth>=1024)close()},{passive:true});}
 
 document.querySelectorAll('[data-rentspace-map]').forEach((element) => {
     const latitude = Number(element.dataset.latitude);
