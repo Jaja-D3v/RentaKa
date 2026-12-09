@@ -1,0 +1,8 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Local XAMPP bridge: Laravel/Vite generate /rntk/build/... while the
+    # distributable assets live in public/. Production should use public/ as
+    # DocumentRoot and does not need this bridge.
+    RewriteRule ^(build|images)/(.*)$ public/$1/$2 [L]
+</IfModule>
