@@ -32,6 +32,7 @@
                 fetchpriority="high"
                 decoding="async"
             >
+            <div class="ios-hero-overlay" aria-hidden="true"></div>
 
             <div class="ios-hero-copy mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-10">
                 <p class="ios-eyebrow">RentSpace</p>
@@ -62,7 +63,8 @@
                     <article class="ios-card">
                         <div class="ios-card-image">
                             @if($cover)
-                                <img loading="lazy" src="{{ route('media.apartments.show', $cover) }}" alt="{{ $cover->alt_text ?: $listing->title }}">
+                                <img loading="lazy" src="{{ route('media.apartments.show', $cover) }}" alt="{{ $cover->alt_text ?: $listing->title }}" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                                <div class="ios-placeholder" hidden><i data-lucide="building-2" aria-hidden="true"></i><span class="sr-only">No property photo available</span></div>
                             @else
                                 <div class="ios-placeholder"><i data-lucide="building-2"></i></div>
                             @endif
@@ -108,7 +110,7 @@
                 <h2>Your next chapter<br>starts here.</h2>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="#available-spaces">Explore homes</a>
-                    <a href="{{ route('landlords.register') }}">List your space</a>
+                    <a href="{{ route('login', ['mode' => 'application']) }}">List your space</a>
                     <a href="{{ route('login') }}">Sign in</a>
                 </div>
             </div>

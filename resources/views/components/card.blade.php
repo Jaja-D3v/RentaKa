@@ -1,3 +1,3 @@
-<article {{ $attributes->merge(['class' => 'rounded-xl border border-rentspace-line bg-white shadow-rentspace-card']) }}>
+<article {{ $attributes->merge(['class' => 'rs-glass-card rounded-xl border border-rentspace-line shadow-rentspace-card']) }}>
     {{ $slot }}
 </article>

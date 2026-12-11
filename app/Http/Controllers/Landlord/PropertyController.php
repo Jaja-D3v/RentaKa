@@ -77,8 +77,30 @@ class PropertyController extends Controller
         ]);
         $existing = $unit->images()->count(); abort_if($existing + count($data['images']) > 10, 422, 'A listing can have no more than ten images.');
         $paths = [];
-        try { DB::transaction(function () use ($unit, $data, &$paths, $existing) { foreach ($data['images'] as $offset => $file) { $path='apartments/'.$unit->id.'/'.Str::uuid().'.'.$file->extension(); Storage::disk('public')->putFileAs(dirname($path),$file,basename($path)); $paths[]=$path; $unit->images()->create(['path'=>$path,'alt_text'=>$data['alt_text']??null,'is_primary'=>$existing===0&&$offset===0,'sort_order'=>$existing+$offset+1]); } }); }
-        catch (\Throwable $exception) { Storage::disk('public')->delete($paths); throw $exception; }
+        try {
+            DB::transaction(function () use ($unit, $data, &$paths, $existing) {
+                foreach ($data['images'] as $offset => $file) {
+                    $path = 'apartments/'.$unit->id.'/'.Str::uuid().'.'.$file->extension();
+                    $storedPath = Storage::disk('public')->putFileAs(dirname($path), $file, basename($path));
+
+                    if ($storedPath !== $path || ! Storage::disk('public')->exists($path)) {
+                        throw new \RuntimeException('The image could not be stored. Please try again.');
+                    }
+
+                    $paths[] = $path;
+                    $unit->images()->create([
+                        'path' => $path,
+                        'alt_text' => $data['alt_text'] ?? null,
+                        'is_primary' => $existing === 0 && $offset === 0,
+                        'sort_order' => $existing + $offset + 1,
+                    ]);
+                }
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($paths);
+
+            return back()->withInput()->withErrors(['image' => 'Upload failed. No photos were added. Please try again.']);
+        }
         return back()->with('status', count($paths).' apartment image(s) uploaded.');
     }
 

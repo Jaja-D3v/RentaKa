@@ -16,7 +16,7 @@ class PublicListingController extends Controller
     public function show(ApartmentListing $listing)
     {
         abort_unless($this->isPublic($listing), 404);
-        $listing->load('unit.property', 'unit.images');
+        $listing->load('unit.property.landlord', 'unit.images');
         return view('public.show', compact('listing'));
     }
     public function route(Request $request, ApartmentListing $listing, RoutingService $routing)

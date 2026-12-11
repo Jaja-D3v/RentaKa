@@ -41,7 +41,7 @@ class AuthController extends Controller
     }
     public function landlordForm()
     {
-        return view('auth.landlord-register');
+        return redirect()->route('login', ['mode' => 'application']);
     }
     public function landlordStore(Request $r)
     {

@@ -25,7 +25,13 @@
         <nav class="grid gap-1" aria-label="Mobile landlord navigation">
             <a href="{{ route('dashboard') }}" class="rounded-lg bg-rentspace-green px-3 py-2 text-sm font-semibold text-white">Overview</a>
             <a href="{{ route('landlord.properties') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">Properties</a>
+            <a href="{{ route('landlord.listings') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">My listings</a>
             <a href="{{ route('landlord.maintenance') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">Maintenance</a>
+            <a href="{{ route('landlord.leases') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">Leases</a>
+            <a href="{{ route('landlord.invoices') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">Invoices</a>
+            <a href="{{ route('landlord.tenants') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">Tenants</a>
+            <a href="{{ route('landlord.reports') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">Reports</a>
+            <a href="{{ route('account.settings') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-rentspace-muted">Settings</a>
         </nav>
     </div>
 </header>
