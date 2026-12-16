@@ -7,6 +7,7 @@ import {
     BadgeCheck,
     Banknote,
     Bell,
+    Bus,
     CreditCard,
     DoorOpen,
     Settings,
@@ -20,20 +21,30 @@ import {
     Inbox,
     FileText,
     Filter,
+    GraduationCap,
+    HeartPulse,
     Home,
     KeyRound,
     LayoutDashboard,
+    Landmark,
     LogOut,
     Mail,
     Menu,
     Map as MapIcon,
     Navigation,
+    EyeOff,
+    Pill,
     Plus,
     ReceiptText,
     Search,
     Send,
     ShieldAlert,
     ShieldCheck,
+    ShoppingBag,
+    ShoppingCart,
+    Store,
+    Trees,
+    Utensils,
     Users,
     Wrench,
     X,
@@ -46,6 +57,7 @@ createIcons({
         BadgeCheck,
         Banknote,
         Bell,
+        Bus,
         CreditCard,
         DoorOpen,
         Settings,
@@ -59,20 +71,30 @@ createIcons({
         Inbox,
         FileText,
         Filter,
+        GraduationCap,
+        HeartPulse,
         Home,
         KeyRound,
         LayoutDashboard,
+        Landmark,
         LogOut,
         Mail,
         Menu,
         Map: MapIcon,
         Navigation,
+        EyeOff,
+        Pill,
         Plus,
         ReceiptText,
         Search,
         Send,
         ShieldAlert,
         ShieldCheck,
+        ShoppingBag,
+        ShoppingCart,
+        Store,
+        Trees,
+        Utensils,
         Users,
         Wrench,
         X,
@@ -635,13 +657,23 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
             status.textContent = `${(body.route.distance / 1000).toFixed(1)} km driving · estimated ${Math.ceil(body.route.duration / 60)} min to ${place.name}.`;
         } catch (error) { status.textContent = error.message; }
     };
-    /** Fetches selected categories once on demand; server caching avoids duplicate Overpass work. */
+    let nearbySearchInProgress = false;
+    const setNearbySearchLoading = (button, loading) => {
+        button.disabled = loading;
+        button.classList.toggle("is-loading", loading);
+        button.setAttribute("aria-busy", loading ? "true" : "false");
+    };
+    /** Fetches the selected categories from the local nearby-places dataset. */
     const searchNearby = async () => {
+        if (nearbySearchInProgress) return;
         const panel = container.querySelector("[data-nearby-panel]");
         const status = panel.querySelector("[data-nearby-status]");
         const results = panel.querySelector("[data-nearby-results]");
+        const searchButton = panel.querySelector("[data-nearby-search]");
         const categories = [...panel.querySelectorAll("[data-nearby-categories] input:checked")].map((input) => input.value);
         if (!categories.length) { status.textContent = "Select at least one category."; return; }
+        nearbySearchInProgress = true;
+        setNearbySearchLoading(searchButton, true);
         status.textContent = "Searching OpenStreetMap places…"; results.replaceChildren(); nearbyMarkers.clearLayers();
         const markers = new Map();
         const cards = new Map();
@@ -660,7 +692,7 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
         };
         try {
             const url = new URL(container.dataset.nearbyUrl, window.location.origin);
-            url.searchParams.set("radius", panel.querySelector("[data-nearby-radius]").value);
+            url.searchParams.set("radius", panel.querySelector("[data-nearby-radius]:checked").value);
             categories.forEach((category) => url.searchParams.append("categories[]", category));
             const response = await fetch(url, { headers: { Accept: "application/json" } });
             const body = await response.json();
@@ -688,6 +720,10 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
                 results.append(card);
             });
         } catch (error) { status.textContent = error.message; }
+        finally {
+            nearbySearchInProgress = false;
+            setNearbySearchLoading(searchButton, false);
+        }
     };
     container.querySelector("[data-nearby-search]")?.addEventListener("click", searchNearby);
     container.querySelector("[data-nearby-clear]")?.addEventListener("click", () => { nearbyMarkers.clearLayers(); if (nearbyRouteLayer) map.removeLayer(nearbyRouteLayer); container.querySelector("[data-nearby-results]")?.replaceChildren(); container.querySelector("[data-nearby-status]").textContent = "Nearby places hidden."; });
