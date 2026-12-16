@@ -444,6 +444,115 @@ body {
     line-height: 1.5
 }
 
+.ios-location-search {
+    display: flex;
+    width: min(100%, 680px);
+    min-height: 3.25rem;
+    margin: -1rem 0 2.25rem;
+    padding: .35rem .4rem .35rem .85rem;
+    align-items: center;
+    gap: .6rem;
+    border: 1px solid #d7d7dc;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 6px 18px rgb(29 29 31 / .05);
+}
+
+.ios-location-search > svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    color: #175e49;
+}
+
+.ios-location-search input {
+    width: 0;
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: #1d1d1f;
+    font-size: .9rem;
+    outline: 0;
+}
+
+.ios-location-search input::placeholder {
+    color: #86868b;
+}
+
+.ios-location-search-clear,
+.ios-location-search button {
+    display: inline-flex;
+    min-height: 2.35rem;
+    padding: .5rem .75rem;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    border-radius: .75rem;
+    font-size: .78rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.ios-location-search-clear {
+    color: #5d5d64;
+}
+
+.ios-location-search-clear:hover {
+    background: #f2f2f4;
+}
+
+.ios-location-search-clear svg,
+.ios-location-search button svg {
+    width: .95rem;
+    height: .95rem;
+}
+
+.ios-location-search button {
+    border: 1px solid #175e49;
+    background: #175e49;
+    color: #fff;
+}
+
+.ios-location-search button:hover {
+    background: #124936;
+}
+
+.ios-location-search button.is-loading {
+    cursor: wait;
+    opacity: .82;
+}
+
+.ios-location-search button.is-loading svg {
+    display: none;
+}
+
+.ios-location-search button.is-loading::before {
+    content: "";
+    width: .85rem;
+    height: .85rem;
+    border: 2px solid rgb(255 255 255 / .45);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: inventory-search-spinner .7s linear infinite;
+}
+
+.ios-location-search:focus-within {
+    border-color: rgb(23 94 73 / .55);
+    box-shadow: 0 0 0 3px rgb(23 94 73 / .12);
+}
+
+.ios-location-search-status {
+    min-height: 1.25rem;
+    margin: -1.65rem 0 .4rem;
+    color: #9a3c36;
+    font-size: .8rem;
+}
+
+@keyframes inventory-search-spinner {
+    to { transform: rotate(360deg); }
+}
+
 .ios-grid {
     display: grid;
     gap: 20px
@@ -1144,6 +1253,35 @@ video {
 [data-route-map-canvas],
 [data-rentspace-map] {
     min-width: 0
+}
+
+.location-route-map {
+    width: 100%;
+    height: clamp(500px, 42vw, 600px);
+    min-height: 500px;
+    box-sizing: border-box;
+}
+
+@media (min-width: 1440px) {
+    .location-route-map {
+        height: clamp(600px, 38vw, 650px);
+        min-height: 600px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .location-route-map {
+        height: clamp(450px, 60vw, 520px);
+        min-height: 450px;
+    }
+}
+
+@media (max-width: 767px) {
+    .location-route-map {
+        width: 100%;
+        height: clamp(420px, 115vw, 480px);
+        min-height: 420px;
+    }
 }
 
 .hazard-location-reference {

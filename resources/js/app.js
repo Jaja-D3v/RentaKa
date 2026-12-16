@@ -1030,3 +1030,91 @@ document.querySelectorAll('[data-gallery]').forEach((gallery) => {
         close();
     });
 });
+
+document.querySelectorAll('[data-inventory-search]').forEach((form) => {
+    const input = form.querySelector('[name="location"]');
+    const button = form.querySelector('[data-inventory-search-button]');
+    const label = form.querySelector('[data-inventory-search-label]');
+    const clear = form.querySelector('[data-inventory-clear]');
+    const section = form.closest('[id="available-spaces"]');
+    const results = section?.querySelector('[data-inventory-results]');
+    const count = section?.querySelector('[data-inventory-count]');
+    const status = section?.querySelector('[data-inventory-status]');
+    if (!input || !button || !label || !clear || !results || !count || !status) return;
+
+    let activeRequest;
+    const setLoading = (loading) => {
+        button.disabled = loading;
+        button.classList.toggle('is-loading', loading);
+        label.textContent = loading ? 'Searching...' : 'Search';
+    };
+    const refreshInventoryIcons = () => createIcons({
+        icons: { Building2, FileText, Map: MapIcon, Navigation },
+    });
+    const setClearVisibility = (term) => { clear.hidden = term === ''; };
+    const searchUrl = (baseUrl = window.location.href, term = input.value.trim()) => {
+        const url = new URL(baseUrl, window.location.origin);
+        url.searchParams.delete('page');
+        url.searchParams.delete('city');
+        if (term) url.searchParams.set('location', term);
+        else url.searchParams.delete('location');
+        return url;
+    };
+    const loadInventory = async (url, pushHistory = false) => {
+        activeRequest?.abort();
+        const request = new AbortController();
+        activeRequest = request;
+        setLoading(true);
+        status.textContent = 'Loading available spaces...';
+        try {
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                signal: request.signal,
+            });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.message || 'Unable to load available spaces. Please try again.');
+            if (activeRequest !== request) return;
+            results.innerHTML = payload.html;
+            count.textContent = `${payload.count} spaces currently ready to explore.`;
+            setClearVisibility(input.value.trim());
+            refreshInventoryIcons();
+            status.textContent = '';
+            if (pushHistory && `${url.pathname}${url.search}` !== `${window.location.pathname}${window.location.search}`) {
+                window.history.pushState({}, '', `${url.pathname}${url.search}`);
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError' && activeRequest === request) {
+                status.textContent = error.message || 'Unable to load available spaces. Please try again.';
+            }
+        } finally {
+            if (activeRequest === request) setLoading(false);
+        }
+    };
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        loadInventory(searchUrl(), true);
+    });
+    clear.addEventListener('click', (event) => {
+        event.preventDefault();
+        input.value = '';
+        loadInventory(searchUrl(), true);
+    });
+    results.addEventListener('click', (event) => {
+        const clearLink = event.target.closest('[data-inventory-clear]');
+        const pageLink = event.target.closest('[data-inventory-pagination] a[href]');
+        if (!clearLink && !pageLink) return;
+        event.preventDefault();
+        if (clearLink) {
+            input.value = '';
+            loadInventory(searchUrl(), true);
+        } else {
+            loadInventory(new URL(pageLink.href, window.location.origin), true);
+        }
+    });
+    window.addEventListener('popstate', () => {
+        const url = new URL(window.location.href);
+        input.value = url.searchParams.get('location') ?? url.searchParams.get('city') ?? '';
+        loadInventory(url);
+    });
+});

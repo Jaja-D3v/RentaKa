@@ -72,4 +72,24 @@ class PublicRoutingTest extends TestCase
             ->assertOk()->assertJsonPath('places.0.name', 'Fallback Cafe');
         Http::assertNothingSent();
     }
+    public function test_live_inventory_filters_available_listings_by_property_location_fields(): void
+    {
+        $matching = $this->listing();
+        $matching->update(['title' => 'Calamba apartment']);
+        $matching->unit->property->update(['city' => 'Calamba', 'barangay' => 'Real', 'address' => 'Mariano Street', 'province' => 'Laguna']);
+
+        $other = $this->listing();
+        $other->update(['title' => 'Manila apartment']);
+
+        $this->get(route('home', ['location' => '  CALAM  ']))
+            ->assertOk()->assertSee('Calamba apartment')->assertDontSee('Manila apartment')->assertSee('1 spaces currently ready to explore.');
+        $this->get(route('home', ['location' => 'real']))
+            ->assertOk()->assertSee('Calamba apartment')->assertDontSee('Manila apartment');
+        $this->get(route('home', ['location' => 'mariano']))
+            ->assertOk()->assertSee('Calamba apartment')->assertDontSee('Manila apartment');
+        $this->getJson(route('home', ['location' => 'calamba']))
+            ->assertOk()->assertJsonPath('count', 1)->assertJsonStructure(['html', 'count']);
+        $this->get(route('home', ['location' => 'no matching place']))
+            ->assertOk()->assertSee('No available apartments or rooms found in this location.');
+    }
 }

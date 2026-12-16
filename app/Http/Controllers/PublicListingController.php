@@ -12,8 +12,32 @@ class PublicListingController extends Controller
 {
     public function index(Request $r)
     {
-        $listings = ApartmentListing::with(['unit.property', 'unit.images'])->where('publication_status', 'published')->where('moderated', true)->whereHas('unit', fn($q) => $q->where('availability_status', 'available'))->whereHas('unit.property.landlord', fn($q) => $q->where('status', 'active'))->when($r->city, fn($q, $city) => $q->whereHas('unit.property', fn($p) => $p->where('city', 'like', "%$city%")))->paginate(9)->withQueryString();
-        return view('public.home', compact('listings'));
+        $location = trim((string) $r->input('location', $r->input('city', '')));
+        $listings = ApartmentListing::with(['unit.property', 'unit.images'])
+            ->where('publication_status', 'published')
+            ->where('moderated', true)
+            ->whereHas('unit', fn ($q) => $q->where('availability_status', 'available'))
+            ->whereHas('unit.property.landlord', fn ($q) => $q->where('status', 'active'))
+            ->when($location !== '', function ($query) use ($location) {
+                $like = '%'.mb_strtolower($location).'%';
+                $query->whereHas('unit.property', function ($property) use ($like) {
+                    $property->where(function ($fields) use ($like) {
+                        $fields->whereRaw('LOWER(city) LIKE ?', [$like])
+                            ->orWhereRaw('LOWER(barangay) LIKE ?', [$like])
+                            ->orWhereRaw('LOWER(address) LIKE ?', [$like])
+                            ->orWhereRaw('LOWER(province) LIKE ?', [$like]);
+                    });
+                });
+            })
+            ->paginate(9)
+            ->withQueryString();
+        if ($r->expectsJson()) {
+            return response()->json([
+                'html' => view('public.partials.inventory-results', compact('listings', 'location'))->render(),
+                'count' => $listings->total(),
+            ]);
+        }
+        return view('public.home', compact('listings', 'location'));
     }
     public function show(ApartmentListing $listing)
     {
