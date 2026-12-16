@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" role="img" aria-label="RentSpace approved RS monogram recreation preview">
+  <defs>
+    <linearGradient id="approved-lime-icon" x1="70" y1="21" x2="126" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8F25B"/>
+      <stop offset=".52" stop-color="#80DD12"/>
+      <stop offset="1" stop-color="#4BC600"/>
+    </linearGradient>
+  </defs>
+  <rect width="144" height="144" rx="30" fill="#034C35"/>
+  <path d="M20 126V53L67 21 116 54" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="17"/>
+  <path d="m67 21 49 33" fill="none" stroke="url(#approved-lime-icon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="17"/>
+  <path d="M20 78h34c15 0 23 6 32 20 8 13 17 20 30 20" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="17"/>
+  <path d="M83 62c15 4 31 11 38 22 9 14-1 32-18 34-15 2-28-6-33-18" fill="none" stroke="url(#approved-lime-icon)" stroke-linecap="round" stroke-linejoin="round" stroke-width="17"/>
+  <g fill="#C8F25B">
+    <rect x="50" y="52" width="8" height="8" rx="2"/>
+    <rect x="62" y="52" width="8" height="8" rx="2"/>
+    <rect x="50" y="64" width="8" height="8" rx="2"/>
+    <rect x="62" y="64" width="8" height="8" rx="2"/>
+  </g>
+</svg>

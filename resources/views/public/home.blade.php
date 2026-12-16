@@ -15,6 +15,7 @@
             && $projectRoot
             && $documentRoot !== realpath(public_path())
             && str_starts_with($projectRoot, $documentRoot.DIRECTORY_SEPARATOR)
+            && !str_ends_with(rtrim(request()->getBaseUrl(), '/'), '/public')
         ) {
             $heroImageUrl = rtrim(request()->getBaseUrl(), '/').'/public/'.$heroImagePath;
         }
@@ -37,7 +38,7 @@
             <div class="ios-hero-layout mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-10">
             <div class="ios-hero-copy py-16">
                 <p class="ios-eyebrow">RentSpace</p>
-                <h1>Find your space.<br><span>Make it home.</span></h1>
+                <h1><span class="ios-hero-heading-primary">Find your space.</span><span>Make it home.</span></h1>
                 <p>Available apartments and rooms, with the details and directions that make choosing easier.</p>
                 <form method="get" action="{{ route('home') }}" class="ios-search" data-hero-inventory-search>
                     <i data-lucide="search" aria-hidden="true"></i>

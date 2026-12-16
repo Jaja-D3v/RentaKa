@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" role="img" aria-label="RentSpace RS monogram revision icon preview">
+  <defs>
+    <linearGradient id="lime-s-icon" x1="74" y1="38" x2="122" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8F25B"/>
+      <stop offset="1" stop-color="#63CC0A"/>
+    </linearGradient>
+  </defs>
+  <rect width="144" height="144" rx="30" fill="#064B35"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 124V43h32c17 0 28 9 28 23s-11 23-28 23H24m31 0 34 35" stroke="#fff" stroke-width="16"/>
+    <path d="M24 43 67 17" stroke="#fff" stroke-width="16"/>
+    <path d="m67 17 44 31" stroke="url(#lime-s-icon)" stroke-width="16"/>
+    <path d="M105 53c-9-10-25-12-34-3-9 10-3 21 13 24l8 2c16 3 20 15 12 27-9 13-29 14-40 2" stroke="url(#lime-s-icon)" stroke-width="16"/>
+  </g>
+  <g fill="#C8F25B">
+    <rect x="47" y="52" width="8" height="8" rx="2"/>
+    <rect x="59" y="52" width="8" height="8" rx="2"/>
+    <rect x="47" y="64" width="8" height="8" rx="2"/>
+    <rect x="59" y="64" width="8" height="8" rx="2"/>
+  </g>
+</svg>

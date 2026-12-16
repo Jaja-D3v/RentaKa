@@ -5,7 +5,7 @@
     <section class="auth-split-shell rentspace-enter" data-auth-split data-mode="{{ request('mode') === 'application' ? 'application' : 'login' }}" aria-label="RentSpace authentication">
         <aside class="auth-split-brand" aria-label="RentSpace">
             <div class="auth-split-brand-content">
-                <a href="{{ route('home') }}" class="auth-split-logo">Rent<span>Space</span></a>
+                <a href="{{ route('home') }}" class="auth-split-logo"><x-brand-logo theme="dark" class="brand-logo brand-logo-auth" /></a>
                 <div><p class="ios-eyebrow">A better way home</p><h1>Spaces made<br>for living.</h1><p>Find verified rentals, manage your property, and keep every detail in one calm workspace.</p></div>
                 <div class="auth-split-accent" aria-hidden="true"><span></span><span></span><span></span></div>
             </div>
