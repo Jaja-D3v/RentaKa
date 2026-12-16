@@ -82,7 +82,8 @@ class PublicRoutingTest extends TestCase
         $other->update(['title' => 'Manila apartment']);
 
         $this->get(route('home', ['location' => '  CALAM  ']))
-            ->assertOk()->assertSee('Calamba apartment')->assertDontSee('Manila apartment')->assertSee('1 spaces currently ready to explore.');
+            ->assertOk()->assertSee('Calamba apartment')->assertDontSee('Manila apartment')->assertSee('1 spaces currently ready to explore.')
+            ->assertSee('data-hero-inventory-search', false)->assertSee('data-inventory-search', false);
         $this->get(route('home', ['location' => 'real']))
             ->assertOk()->assertSee('Calamba apartment')->assertDontSee('Manila apartment');
         $this->get(route('home', ['location' => 'mariano']))

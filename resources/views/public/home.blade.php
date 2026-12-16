@@ -38,11 +38,11 @@
                 <p class="ios-eyebrow">RentSpace</p>
                 <h1>Find your space.<br><span>Make it home.</span></h1>
                 <p>Available apartments and rooms, with the details and directions that make choosing easier.</p>
-                <form method="get" action="{{ route('home') }}" class="ios-search">
+                <form method="get" action="{{ route('home') }}" class="ios-search" data-hero-inventory-search>
                     <i data-lucide="search" aria-hidden="true"></i>
                     <label class="sr-only" for="city">Search apartments by city</label>
-                    <input id="city" name="city" value="{{ request('city') }}" placeholder="Search by city">
-                    <button>Explore <span>→</span></button>
+                    <input id="city" name="city" value="{{ $location }}" placeholder="Search by city" data-hero-inventory-location>
+                    <button type="submit" data-hero-inventory-button>Explore <span>→</span></button>
                 </form>
                 <a class="ios-scroll" href="#available-spaces">Explore available homes <span>↓</span></a>
             </div>

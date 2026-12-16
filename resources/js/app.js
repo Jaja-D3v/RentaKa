@@ -1040,6 +1040,9 @@ document.querySelectorAll('[data-inventory-search]').forEach((form) => {
     const results = section?.querySelector('[data-inventory-results]');
     const count = section?.querySelector('[data-inventory-count]');
     const status = section?.querySelector('[data-inventory-status]');
+    const heroForm = document.querySelector('[data-hero-inventory-search]');
+    const heroInput = heroForm?.querySelector('[data-hero-inventory-location]');
+    const heroButton = heroForm?.querySelector('[data-hero-inventory-button]');
     if (!input || !button || !label || !clear || !results || !count || !status) return;
 
     let activeRequest;
@@ -1047,6 +1050,7 @@ document.querySelectorAll('[data-inventory-search]').forEach((form) => {
         button.disabled = loading;
         button.classList.toggle('is-loading', loading);
         label.textContent = loading ? 'Searching...' : 'Search';
+        if (heroButton) heroButton.disabled = loading;
     };
     const refreshInventoryIcons = () => createIcons({
         icons: { Building2, FileText, Map: MapIcon, Navigation },
@@ -1077,6 +1081,7 @@ document.querySelectorAll('[data-inventory-search]').forEach((form) => {
             results.innerHTML = payload.html;
             count.textContent = `${payload.count} spaces currently ready to explore.`;
             setClearVisibility(input.value.trim());
+            if (heroInput) heroInput.value = input.value;
             refreshInventoryIcons();
             status.textContent = '';
             if (pushHistory && `${url.pathname}${url.search}` !== `${window.location.pathname}${window.location.search}`) {
@@ -1094,6 +1099,12 @@ document.querySelectorAll('[data-inventory-search]').forEach((form) => {
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         loadInventory(searchUrl(), true);
+    });
+    heroForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        input.value = heroInput.value;
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        loadInventory(searchUrl(window.location.href, heroInput.value.trim()), true);
     });
     clear.addEventListener('click', (event) => {
         event.preventDefault();
@@ -1115,6 +1126,7 @@ document.querySelectorAll('[data-inventory-search]').forEach((form) => {
     window.addEventListener('popstate', () => {
         const url = new URL(window.location.href);
         input.value = url.searchParams.get('location') ?? url.searchParams.get('city') ?? '';
+        if (heroInput) heroInput.value = input.value;
         loadInventory(url);
     });
 });
