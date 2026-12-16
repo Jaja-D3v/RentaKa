@@ -26,6 +26,8 @@ import {
     LogOut,
     Mail,
     Menu,
+    Map as MapIcon,
+    Navigation,
     Plus,
     ReceiptText,
     Search,
@@ -63,6 +65,8 @@ createIcons({
         LogOut,
         Mail,
         Menu,
+        Map: MapIcon,
+        Navigation,
         Plus,
         ReceiptText,
         Search,
@@ -536,10 +540,22 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
         Number(container.dataset.destinationLongitude),
     ];
     const map = L.map(canvas).setView(dest, 15);
-    L.tileLayer(canvas.dataset.tileUrl, {
+    const standardTiles = L.tileLayer(canvas.dataset.tileUrl, {
         attribution: canvas.dataset.attribution,
         maxZoom: 19,
     }).addTo(map);
+    let topoTiles;
+    container.querySelector("[data-map-layer]")?.addEventListener("change", (event) => {
+        // Switches base tiles only; all apartment, route, and nearby marker layers stay on this map.
+        if (event.target.value === "topographic") {
+            map.removeLayer(standardTiles);
+            topoTiles ??= L.tileLayer(container.dataset.topoTileUrl, { attribution: container.dataset.topoTileAttribution, maxZoom: 17 });
+            topoTiles.addTo(map);
+        } else {
+            if (topoTiles) map.removeLayer(topoTiles);
+            standardTiles.addTo(map);
+        }
+    });
     const destination = L.marker(dest, {
         icon: routeMarkerIcon("#175E49"),
         title: "Apartment destination",
@@ -550,6 +566,8 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
         routeLayer,
         start,
         routeRequest = 0;
+    const nearbyMarkers = L.layerGroup().addTo(map);
+    let nearbyRouteLayer;
     const status = container.querySelector("[data-route-status]"),
         summary = container.querySelector("[data-route-summary]");
     new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(
@@ -571,6 +589,108 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
         status.textContent =
             "Starting point selected. Get driving directions when ready.";
     };
+    /** Draws a route returned by either approved server-side route endpoint. */
+    const drawRoute = (coordinates, color = "#175E49") => {
+        if (nearbyRouteLayer) map.removeLayer(nearbyRouteLayer);
+        nearbyRouteLayer = L.geoJSON({ type: "LineString", coordinates }, { style: { color, weight: 5 } }).addTo(map);
+        map.fitBounds(nearbyRouteLayer.getBounds(), { padding: [24, 24] });
+    };
+    /** Escapes public OSM tag values before they are placed into a Leaflet popup. */
+    const escapeHtml = (value) => String(value || "").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
+    const nearbyCategories = {
+        health: { label: "Health care", color: "#C2413B", icon: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z"/><path d="M12 9v4m-2-2h4"/>' },
+        education: { label: "Schools", color: "#2563A8", icon: '<path d="m3 10 9-5 9 5-9 5-9-5Z"/><path d="M7 12.2V16c2.8 1.7 7.2 1.7 10 0v-3.8"/>' },
+        grocery: { label: "Groceries", color: "#2F7D62", icon: '<path d="M3 4h2l2.2 10.2h9.6L19 7H6"/><circle cx="9" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>' },
+        mall: { label: "Malls", color: "#7C4D9D", icon: '<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>' },
+        food: { label: "Food & cafes", color: "#D97706", icon: '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3m5 0v18m0-18c2 1 3 3 3 5h-3"/>' },
+        pharmacy: { label: "Pharmacies", color: "#0F8A8A", icon: '<path d="m9 9 6 6M8 16l8-8a3 3 0 0 1 4 4l-8 8a3 3 0 0 1-4-4Z"/><path d="m10 10 4 4"/>' },
+        convenience: { label: "Convenience", color: "#C88618", icon: '<path d="M4 20V9l2-5h12l2 5v11"/><path d="M3 9h18M8 20v-5h8v5"/>' },
+        transport: { label: "Transport", color: "#4656B8", icon: '<path d="M5 17V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v11"/><path d="M5 13h14M8 17h.01M16 17h.01M7 21l1-4m8 4-1-4"/>' },
+        finance: { label: "Banks & ATMs", color: "#175E49", icon: '<path d="m3 10 9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18"/>' },
+        recreation: { label: "Parks", color: "#3D8B4B", icon: '<path d="M12 22V13m0 0c-4 0-6-2-6-5 3 0 6 1 6 5Zm0 0c4 0 6-2 6-5-3 0-6 1-6 5Zm0-4c-3 0-4-2-4-4 2 0 4 1 4 4Z"/>' },
+    };
+    const nearbyMarkerIcon = (category, selected = false) => {
+        const style = nearbyCategories[category] || nearbyCategories.recreation;
+        return L.divIcon({
+            className: "nearby-place-marker-shell",
+            html: `<span class="nearby-place-marker${selected ? " is-selected" : ""}" style="--nearby-marker-color:${style.color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${style.icon}</svg></span>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17],
+            popupAnchor: [0, -17],
+        });
+    };
+    const formatNearbyDistance = (distance) => distance >= 1000 ? `${(distance / 1000).toFixed(1)} km` : `${Math.round(distance)} m`;
+    /** Requests an apartment-to-place OSRM estimate through the bounded public endpoint. */
+    const routeToPlace = async (place) => {
+        const status = container.querySelector("[data-nearby-status]");
+        status.textContent = `Calculating travel estimate to ${place.name}…`;
+        try {
+            const url = new URL(container.dataset.nearbyRouteUrl, window.location.origin);
+            url.searchParams.set("latitude", place.latitude);
+            url.searchParams.set("longitude", place.longitude);
+            const response = await fetch(url, { headers: { Accept: "application/json" } });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.message || "Travel estimate is unavailable.");
+            drawRoute(body.route.coordinates, "#2F7D62");
+            status.textContent = `${(body.route.distance / 1000).toFixed(1)} km driving · estimated ${Math.ceil(body.route.duration / 60)} min to ${place.name}.`;
+        } catch (error) { status.textContent = error.message; }
+    };
+    /** Fetches selected categories once on demand; server caching avoids duplicate Overpass work. */
+    const searchNearby = async () => {
+        const panel = container.querySelector("[data-nearby-panel]");
+        const status = panel.querySelector("[data-nearby-status]");
+        const results = panel.querySelector("[data-nearby-results]");
+        const categories = [...panel.querySelectorAll("[data-nearby-categories] input:checked")].map((input) => input.value);
+        if (!categories.length) { status.textContent = "Select at least one category."; return; }
+        status.textContent = "Searching OpenStreetMap places…"; results.replaceChildren(); nearbyMarkers.clearLayers();
+        const markers = new Map();
+        const cards = new Map();
+        const selectPlace = (place, focusMap = true) => {
+            markers.forEach((marker, id) => marker.setIcon(nearbyMarkerIcon(marker.__nearbyPlace.category, id === place.id)));
+            cards.forEach((card, id) => {
+                const selected = id === place.id;
+                card.classList.toggle("is-selected", selected);
+                card.setAttribute("aria-pressed", selected ? "true" : "false");
+            });
+            const marker = markers.get(place.id);
+            if (!marker) return;
+            if (focusMap) map.setView(marker.getLatLng(), Math.max(map.getZoom(), 16));
+            marker.openPopup();
+            routeToPlace(place);
+        };
+        try {
+            const url = new URL(container.dataset.nearbyUrl, window.location.origin);
+            url.searchParams.set("radius", panel.querySelector("[data-nearby-radius]").value);
+            categories.forEach((category) => url.searchParams.append("categories[]", category));
+            const response = await fetch(url, { headers: { Accept: "application/json" } });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.message || "Nearby places are unavailable.");
+            if (!body.places.length) { status.textContent = "No matching nearby places were found in OpenStreetMap data."; return; }
+            status.textContent = `${body.places.length} places found. Select a marker or result for a driving estimate.`;
+            body.places.forEach((place) => {
+                const category = nearbyCategories[place.category] || nearbyCategories.recreation;
+                const marker = L.marker([place.latitude, place.longitude], { icon: nearbyMarkerIcon(place.category), title: place.name }).addTo(nearbyMarkers);
+                marker.__nearbyPlace = place;
+                markers.set(place.id, marker);
+                marker.bindPopup(`<strong>${escapeHtml(place.name)}</strong><br>${escapeHtml(category.label)} · ${formatNearbyDistance(place.distance)} away${place.address ? `<br>${escapeHtml(place.address)}` : ""}<br><button type="button" class="mt-2 rounded bg-[#175E49] px-2 py-1 text-xs text-white" data-nearby-route="${escapeHtml(place.id)}">Travel estimate</button>`);
+                marker.on("click", () => selectPlace(place, true));
+                marker.on("popupopen", () => marker.getPopup().getElement()?.querySelector("[data-nearby-route]")?.addEventListener("click", () => routeToPlace(place), { once: true }));
+
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "nearby-place-card";
+                card.dataset.nearbyPlaceId = place.id;
+                card.setAttribute("aria-pressed", "false");
+                card.setAttribute("aria-label", `${place.name}, ${category.label}, ${formatNearbyDistance(place.distance)} away`);
+                card.innerHTML = `<span class="nearby-place-card-icon" style="--nearby-marker-color:${category.color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${category.icon}</svg></span><span class="nearby-place-card-copy"><span class="nearby-place-card-name">${escapeHtml(place.name)}</span><span class="nearby-place-card-distance">${formatNearbyDistance(place.distance)} away</span></span>`;
+                card.addEventListener("click", () => selectPlace(place));
+                cards.set(place.id, card);
+                results.append(card);
+            });
+        } catch (error) { status.textContent = error.message; }
+    };
+    container.querySelector("[data-nearby-search]")?.addEventListener("click", searchNearby);
+    container.querySelector("[data-nearby-clear]")?.addEventListener("click", () => { nearbyMarkers.clearLayers(); if (nearbyRouteLayer) map.removeLayer(nearbyRouteLayer); container.querySelector("[data-nearby-results]")?.replaceChildren(); container.querySelector("[data-nearby-status]").textContent = "Nearby places hidden."; });
     map.on("click", (e) => setStart(e.latlng.lat, e.latlng.lng));
     container
         .querySelector("[data-route-current]")
@@ -630,23 +750,9 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
 
 document.querySelectorAll("[data-route-clear]").forEach((button) => {
     button.addEventListener("click", () => {
-        // A clean reload disposes the Leaflet route layer and all related listeners.
-        // It intentionally preserves the location-map anchor for keyboard users.
-        window.location.assign(
-            `${window.location.pathname}${window.location.search}#location-map`,
-        );
+        // A true reload disposes Leaflet route layers even when the user is already at this anchor.
+        window.location.reload();
     });
-});
-
-// Homepage cards reuse the single detail-page map to avoid initializing a map per card.
-document.querySelectorAll('a[href*="#location-map"]').forEach((mapLink) => {
-    if (mapLink.dataset.homeDirections) return;
-    const directions = document.createElement("a");
-    directions.dataset.homeDirections = "true";
-    directions.href = `${mapLink.href.replace("#location-map", "")}#location-map`;
-    directions.className = mapLink.className;
-    directions.textContent = "Get directions";
-    mapLink.insertAdjacentElement("afterend", directions);
 });
 
 // Native, metadata-stripping image optimization for landlord photo forms.

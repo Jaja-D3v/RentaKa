@@ -50,6 +50,11 @@ return [
         'nominatim_user_agent' => env('NOMINATIM_USER_AGENT', 'RentSpace/1.0'),
         'google_directions_url' => 'https://www.google.com/maps/dir/?api=1',
         'routing_url' => env('ROUTING_URL', 'https://router.project-osrm.org'),
+        'overpass_url' => env('OVERPASS_URL', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'),
+        'overpass_fallback_url' => env('OVERPASS_FALLBACK_URL', 'https://overpass-api.de/api/interpreter'),
+        'overpass_user_agent' => env('OVERPASS_USER_AGENT', 'RentSpace/1.0 (nearby-place lookup)'),
+        'topo_tile_url' => env('TOPO_TILE_URL', 'https://tile.openmaps.fr/opentopomap/{z}/{x}/{y}.png'),
+        'topo_tile_attribution' => env('TOPO_TILE_ATTRIBUTION', '&copy; <a href="https://github.com/sletuffe/OpenTopoMap">OpenTopoMap-R</a> <a href="https://openmaps.fr/donate">❤ Donate</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'),
     ],
 
 ];

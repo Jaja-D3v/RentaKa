@@ -6,6 +6,7 @@ use App\Models\ApartmentListing;
 use App\Models\ApartmentUnit;
 use App\Models\Landlord;
 use App\Models\Property;
+use App\Services\NearbyPlacesDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -13,6 +14,23 @@ use Tests\TestCase;
 class PublicRoutingTest extends TestCase
 {
     use RefreshDatabase;
+    private string $nearbyDatabase;
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->nearbyDatabase = storage_path('framework/testing-nearby-'.uniqid().'.sqlite');
+        config(['database.connections.nearby_places.database' => $this->nearbyDatabase]);
+        $pdo = new \PDO('sqlite:'.$this->nearbyDatabase);
+        NearbyPlacesDatabase::createSchema($pdo);
+        $pdo->prepare('INSERT INTO nearby_places (osm_id,osm_type,name,category,latitude,longitude,imported_at) VALUES (?,?,?,?,?,?,?)')->execute(['1', 'node', 'Test Clinic', 'health', 14.6000, 120.9850, now()->toIso8601String()]);
+        $pdo->prepare('INSERT INTO nearby_places (osm_id,osm_type,name,category,latitude,longitude,imported_at) VALUES (?,?,?,?,?,?,?)')->execute(['2', 'node', 'Fallback Cafe', 'food', 14.6001, 120.9851, now()->toIso8601String()]);
+    }
+    protected function tearDown(): void
+    {
+        \Illuminate\Support\Facades\DB::purge('nearby_places');
+        @unlink($this->nearbyDatabase);
+        parent::tearDown();
+    }
     private function listing(bool $published = true, ?float $latitude = 14.5995): ApartmentListing
     {
         $l = Landlord::create(['business_name' => 'Map', 'status' => 'active']);
@@ -34,5 +52,24 @@ class PublicRoutingTest extends TestCase
     public function test_invalid_start_coordinates_are_rejected(): void
     {
         $this->getJson(route('listings.route', ['listing' => $this->listing(), 'latitude' => 91, 'longitude' => 120.9]))->assertStatus(422);
+    }
+    public function test_guest_can_fetch_nearby_osm_places_for_a_published_mapped_listing(): void
+    {
+        $listing = $this->listing();
+        $this->getJson(route('listings.nearby', ['listing' => $listing, 'radius' => 1000, 'categories' => ['health']]))
+            ->assertOk()->assertJsonPath('places.0.name', 'Test Clinic')->assertJsonPath('places.0.category', 'health');
+    }
+    public function test_nearby_route_rejects_destinations_outside_the_supported_radius(): void
+    {
+        $listing = $this->listing();
+        $this->getJson(route('listings.nearby-route', ['listing' => $listing, 'latitude' => 15.5, 'longitude' => 121.5]))->assertStatus(422);
+    }
+    public function test_nearby_lookup_uses_local_database_without_an_http_request(): void
+    {
+        Http::fake();
+        $listing = $this->listing();
+        $this->getJson(route('listings.nearby', ['listing' => $listing, 'radius' => 1000, 'categories' => ['food']]))
+            ->assertOk()->assertJsonPath('places.0.name', 'Fallback Cafe');
+        Http::assertNothingSent();
     }
 }

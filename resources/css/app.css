@@ -478,12 +478,28 @@ body {
 
 .ios-card-image {
     position: relative;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     height: 270px;
     background: #d7ef9f;
-    overflow: hidden
+    overflow: hidden;
+    isolation: isolate;
+    /* The card now contains its entire glass panel, so legacy image-only
+       reveal transforms must not scale or clip the controls. */
+    translate: none !important;
+    rotate: none !important;
+    scale: none !important;
+    transform: none !important;
+    clip-path: none !important
 }
 
 .ios-card-image img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -496,6 +512,7 @@ body {
 
 .ios-card-image>span {
     position: absolute;
+    z-index: 2;
     top: 14px;
     left: 14px;
     border-radius: 999px;
@@ -508,8 +525,10 @@ body {
 }
 
 .ios-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
     display: grid;
-    height: 100%;
     place-items: center;
     color: #175e49
 }
@@ -522,17 +541,39 @@ body {
     display: grid
 }
 
-.ios-card-body {
+.ios-card-info {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 76px 22px 20px;
+    color: #fff;
+}
+
+.ios-card-info::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(8 31 23 / 0), rgb(8 31 23 / .2) 46%, rgb(8 31 23 / .68));
+    -webkit-backdrop-filter: blur(12px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 58%);
+    mask-image: linear-gradient(to bottom, transparent, #000 58%)
+}
+
+.ios-card-info > * {
     position: relative;
-    padding: 22px;
-    border-top: 1px solid rgb(255 255 255 / .58);
-    background: linear-gradient(135deg, rgb(255 255 255 / .82), rgb(244 248 242 / .66));
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    backdrop-filter: blur(18px) saturate(130%)
+    z-index: 1
 }
 
 .ios-location {
-    color: #86868b;
+    color: rgb(255 255 255 / .8);
     font-size: .72rem;
     font-weight: 700;
     letter-spacing: .08em;
@@ -540,36 +581,111 @@ body {
 }
 
 .ios-card h3 {
-    margin-top: .7rem;
+    margin-top: .45rem;
     font-size: 1.25rem;
+    font-weight: 750;
     letter-spacing: -.03em
 }
 
 .ios-price {
-    margin-top: 1rem;
+    margin-top: .45rem;
     font-size: 1.2rem;
     font-weight: 700
 }
 
 .ios-price small {
-    color: #86868b;
+    color: rgb(255 255 255 / .76);
     font-size: .75rem;
     font-weight: 500
 }
 
 .ios-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 1.4rem;
-    padding-top: 1rem;
-    border-top: 1px solid #e5e5ea
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    margin-top: .85rem
 }
 
-.ios-actions a {
-    color: #175e49;
+.ios-secondary-actions {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px
+}
+
+.ios-secondary-action:only-child {
+    grid-column: 1 / -1
+}
+
+.ios-secondary-action,
+.ios-directions-action {
+    display: inline-flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 44px;
+    padding-inline: 12px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 999px;
     font-size: .78rem;
-    font-weight: 800
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease
+}
+
+.ios-secondary-action {
+    border: 1px solid rgb(255 255 255 / .32);
+    background: rgb(255 255 255 / .12);
+    color: #fff;
+}
+
+.ios-secondary-action svg,
+.ios-directions-action svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.25
+}
+
+.ios-secondary-action:hover {
+    border-color: rgb(255 255 255 / .58);
+    background: rgb(255 255 255 / .22)
+}
+
+.ios-secondary-action.is-disabled,
+.ios-directions-action.is-disabled {
+    cursor: not-allowed;
+    opacity: .58
+}
+
+.ios-directions-action {
+    width: 100%;
+    background: #fff;
+    color: #173b30;
+    box-shadow: 0 5px 12px rgb(8 31 23 / .18)
+}
+
+.ios-directions-action:hover {
+    background: #d7ef9f;
+    box-shadow: 0 7px 16px rgb(8 31 23 / .24);
+    transform: translateY(-1px)
+}
+
+.ios-secondary-action:active,
+.ios-directions-action:active {
+    transform: translateY(1px);
+    box-shadow: none
+}
+
+.ios-secondary-action:focus-visible,
+.ios-directions-action:focus-visible {
+    outline: 3px solid rgb(215 239 159 / .92);
+    outline-offset: 2px
 }
 
 .ios-bento {
@@ -647,9 +763,16 @@ body {
 }
 
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .ios-card,
-    .ios-card-body {
+    .ios-card {
         background: #fff
+    }
+
+    .ios-card-info {
+        background: linear-gradient(to bottom, rgb(8 31 23 / 0), rgb(8 31 23 / .74))
+    }
+
+    .ios-card-info::before {
+        display: none
     }
 }
 
@@ -711,9 +834,14 @@ body {
     overflow-wrap: anywhere
 }
 
+.ios-card-info h3 {
+    min-height: 0
+}
+
 .ios-card-image {
-    aspect-ratio: 16/10;
-    height: auto
+    aspect-ratio: 8/9;
+    height: auto;
+    min-height: 525px
 }
 
 .ios-actions {
@@ -733,6 +861,10 @@ body {
 
     .ios-card h3 {
         min-height: auto
+    }
+
+    .ios-card-image {
+        min-height: 495px
     }
 
     .ios-bento article {
@@ -1012,6 +1144,113 @@ video {
 [data-route-map-canvas],
 [data-rentspace-map] {
     min-width: 0
+}
+
+.nearby-place-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+    width: 100%;
+}
+
+.nearby-place-card {
+    display: flex;
+    min-width: 0;
+    padding: .75rem;
+    align-items: center;
+    gap: .65rem;
+    border: 1px solid #e5e5ea;
+    border-radius: .7rem;
+    background: #fff;
+    color: #1d1d1f;
+    text-align: left;
+    transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
+}
+
+.nearby-place-card:hover {
+    border-color: #a7cdbf;
+    background: #f5faf7;
+}
+
+.nearby-place-card:focus-visible {
+    outline: 3px solid rgb(47 125 98 / .35);
+    outline-offset: 2px;
+}
+
+.nearby-place-card.is-selected {
+    border-color: #175e49;
+    background: #edf7f1;
+    box-shadow: inset 0 0 0 1px #175e49;
+}
+
+.nearby-place-card-icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: .65rem;
+    background: color-mix(in srgb, var(--nearby-marker-color) 12%, white);
+    color: var(--nearby-marker-color);
+}
+
+.nearby-place-card-icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.nearby-place-card-copy {
+    display: grid;
+    min-width: 0;
+    gap: .15rem;
+}
+
+.nearby-place-card-name {
+    overflow-wrap: anywhere;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nearby-place-card-distance {
+    color: #6e6e73;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.nearby-place-marker-shell {
+    background: transparent;
+    border: 0;
+}
+
+.nearby-place-marker {
+    display: grid;
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--nearby-marker-color);
+    color: #fff;
+    box-shadow: 0 2px 7px rgb(23 44 40 / .32);
+    transition: box-shadow .16s ease, transform .16s ease;
+}
+
+.nearby-place-marker svg {
+    width: 18px;
+    height: 18px;
+}
+
+.nearby-place-marker.is-selected {
+    box-shadow: 0 0 0 4px rgb(215 239 159 / .95), 0 3px 9px rgb(23 44 40 / .38);
+    transform: scale(1.16);
+}
+
+@media (max-width: 480px) {
+    .nearby-place-results {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 dialog {

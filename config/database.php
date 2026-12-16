@@ -44,6 +44,18 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        // Read-only during normal requests. The importer builds a replacement
+        // file and swaps it in only after validation succeeds.
+        'nearby_places' => [
+            'driver' => 'sqlite',
+            'database' => env('NEARBY_PLACES_DATABASE', storage_path('app/data/nearby_places.sqlite')),
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'busy_timeout' => 5000,
+            'journal_mode' => 'WAL',
+            'synchronous' => 'NORMAL',
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),

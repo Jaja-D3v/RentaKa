@@ -31,6 +31,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicListingController::class, 'index'])->name('home');
 Route::get('/apartments/{listing}', [PublicListingController::class, 'show'])->name('listings.show');
 Route::get('/apartments/{listing}/route', [PublicListingController::class, 'route'])->middleware('throttle:10,1')->name('listings.route');
+Route::get('/apartments/{listing}/nearby', [PublicListingController::class, 'nearby'])->middleware('throttle:8,1')->name('listings.nearby');
+Route::get('/apartments/{listing}/nearby-route', [PublicListingController::class, 'nearbyRoute'])->middleware('throttle:10,1')->name('listings.nearby-route');
 Route::get('/media/apartments/{image}', [MediaController::class, 'apartment'])->name('media.apartments.show');
 Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login');

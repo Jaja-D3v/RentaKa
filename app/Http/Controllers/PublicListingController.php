@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\ApartmentListing;
 use Illuminate\Http\Request;
+use App\Services\NearbyPlacesService;
 use App\Services\RoutingService;
+use App\Exceptions\NearbyPlacesDatabaseUnavailable;
 
 class PublicListingController extends Controller
 {
@@ -26,6 +28,28 @@ class PublicListingController extends Controller
         $data=$request->validate(['latitude'=>'required|numeric|between:-90,90','longitude'=>'required|numeric|between:-180,180']);
         try { return response()->json(['route'=>$routing->driving((float)$data['latitude'],(float)$data['longitude'],(float)$property->latitude,(float)$property->longitude)]); }
         catch (\Throwable $e) { report($e); return response()->json(['message'=>'Directions are currently unavailable. You can still open Google Maps.'],503); }
+    }
+    /** Returns cached OSM establishments for the listing's confirmed location. */
+    public function nearby(Request $request, ApartmentListing $listing, NearbyPlacesService $places)
+    {
+        abort_unless($this->isPublic($listing), 404);
+        $property = $listing->unit->property;
+        abort_unless($property && $property->latitude !== null && $property->longitude !== null, 404);
+        $data = $request->validate(['radius' => 'required|integer|in:500,1000,3000,5000', 'categories' => 'required|array|min:1|max:10', 'categories.*' => 'required|string|in:health,education,grocery,mall,food,pharmacy,convenience,transport,finance,recreation']);
+        try { return response()->json(['places' => $places->find((float) $property->latitude, (float) $property->longitude, $data['radius'], $data['categories'])]); }
+        catch (NearbyPlacesDatabaseUnavailable $e) { report($e); return response()->json(['message' => 'Nearby places data has not been imported yet. Please ask an administrator to run nearby-places:import.'], 503); }
+        catch (\Throwable $e) { report($e); return response()->json(['message' => 'Nearby places are temporarily unavailable. Please try again later.'], 503); }
+    }
+    /** Routes from the apartment to a nearby marker, bounded to the selected map radius. */
+    public function nearbyRoute(Request $request, ApartmentListing $listing, RoutingService $routing, NearbyPlacesService $places)
+    {
+        abort_unless($this->isPublic($listing), 404);
+        $property = $listing->unit->property;
+        abort_unless($property && $property->latitude !== null && $property->longitude !== null, 404);
+        $data = $request->validate(['latitude' => 'required|numeric|between:-90,90', 'longitude' => 'required|numeric|between:-180,180']);
+        abort_if($places->distance((float) $property->latitude, (float) $property->longitude, (float) $data['latitude'], (float) $data['longitude']) > 5500, 422, 'Destination must be a nearby place.');
+        try { return response()->json(['route' => $routing->driving((float) $property->latitude, (float) $property->longitude, (float) $data['latitude'], (float) $data['longitude'])]); }
+        catch (\Throwable $e) { report($e); return response()->json(['message' => 'Travel estimate is currently unavailable.'], 503); }
     }
     private function isPublic(ApartmentListing $listing): bool
     {
