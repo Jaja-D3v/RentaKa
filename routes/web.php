@@ -29,6 +29,8 @@ use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicListingController::class, 'index'])->name('home');
+Route::get('/explore-map', [PublicListingController::class, 'exploreMap'])->name('listings.explore-map');
+Route::get('/apartments/map', [PublicListingController::class, 'map'])->middleware('throttle:30,1')->name('listings.map');
 Route::get('/apartments/{listing}', [PublicListingController::class, 'show'])->name('listings.show');
 Route::get('/apartments/{listing}/route', [PublicListingController::class, 'route'])->middleware('throttle:10,1')->name('listings.route');
 Route::get('/apartments/{listing}/nearby', [PublicListingController::class, 'nearby'])->middleware('throttle:8,1')->name('listings.nearby');

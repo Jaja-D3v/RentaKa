@@ -2,6 +2,8 @@ import "./bootstrap";
 import { initLandingAnimations } from "./landing-animations";
 import { gsap } from "gsap";
 import L from "leaflet";
+import { MarkerClusterGroup } from "leaflet.markercluster";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import {
     Activity,
     Building2,
@@ -1031,6 +1033,201 @@ document.querySelectorAll('[data-gallery]').forEach((gallery) => {
     });
 });
 
+document.querySelectorAll('[data-discovery-map]').forEach((container) => {
+    const canvas = container.querySelector('[data-discovery-map-canvas]');
+    const status = container.querySelector('[data-discovery-map-status]');
+    const count = container.querySelector('[data-discovery-map-count]');
+    if (!canvas || !status || !count) return;
+
+    const philippines = [12.8797, 121.774];
+    const map = L.map(canvas, { minZoom: 5, maxZoom: 18, scrollWheelZoom: false }).setView(philippines, 5);
+    L.tileLayer(canvas.dataset.tileUrl, { attribution: canvas.dataset.attribution, maxZoom: 19 }).addTo(map);
+    const markers = new MarkerClusterGroup({
+        showCoverageOnHover: false,
+        maxClusterRadius: 48,
+        iconCreateFunction: (cluster) => L.divIcon({
+            className: 'discovery-cluster-shell',
+            html: '<span class="discovery-cluster">' + cluster.getChildCount() + '</span>',
+            iconSize: [38, 38],
+            iconAnchor: [19, 19],
+        }),
+    });
+    map.addLayer(markers);
+    new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(canvas);
+
+    let activeRequest;
+    const markerIcon = () => L.divIcon({
+        className: 'discovery-marker-shell',
+        html: '<span class="discovery-marker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg></span>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -17],
+    });
+    const popup = (property) => {
+        const element = document.createElement('article');
+        element.className = 'discovery-popup';
+        if (property.thumbnail_url) {
+            const image = document.createElement('img');
+            image.src = property.thumbnail_url;
+            image.alt = '';
+            image.loading = 'lazy';
+            element.append(image);
+        }
+        const title = document.createElement('h3');
+        title.textContent = property.name;
+        element.append(title);
+        const location = [property.barangay, property.city].filter(Boolean).join(', ');
+        if (location) {
+            const place = document.createElement('p');
+            place.textContent = location;
+            element.append(place);
+        }
+        const availability = document.createElement('p');
+        availability.textContent = property.available_units + ' available ' + (property.available_units === 1 ? 'space' : 'spaces');
+        element.append(availability);
+        if (property.from_price_centavos > 0) {
+            const price = document.createElement('p');
+            price.textContent = 'From ₱' + (property.from_price_centavos / 100).toLocaleString(undefined, { minimumFractionDigits: 2 }) + ' / month';
+            element.append(price);
+        }
+        const link = document.createElement('a');
+        link.href = property.url;
+        link.textContent = 'View details';
+        element.append(link);
+        return element;
+    };
+    const resetBounds = () => map.setView(philippines, 5);
+    const loadMap = async (location = '') => {
+        activeRequest?.abort();
+        const request = new AbortController();
+        activeRequest = request;
+        markers.clearLayers();
+        status.textContent = 'Loading available properties...';
+        count.textContent = '';
+        const url = new URL(container.dataset.discoveryUrl, window.location.origin);
+        if (location) url.searchParams.set('location', location);
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: request.signal });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.message || 'Unable to load map properties.');
+            if (activeRequest !== request) return;
+            const layers = payload.properties.map((property) => {
+                const marker = L.marker([property.latitude, property.longitude], { icon: markerIcon(), title: property.name });
+                marker.bindPopup(popup(property), { maxWidth: 260 });
+                return marker;
+            });
+            if (!layers.length) {
+                resetBounds();
+                status.textContent = location ? 'No available properties match this location.' : 'No mapped available properties yet.';
+                return;
+            }
+            markers.addLayers(layers);
+            count.textContent = layers.length + ' mapped ' + (layers.length === 1 ? 'property' : 'properties');
+            status.textContent = '';
+            if (layers.length === 1) map.setView(layers[0].getLatLng(), 14);
+            else map.fitBounds(L.featureGroup(layers).getBounds(), { padding: [28, 28], maxZoom: 15 });
+        } catch (error) {
+            if (error.name !== 'AbortError' && activeRequest === request) {
+                resetBounds();
+                status.textContent = error.message || 'Unable to load map properties. Please try again.';
+            }
+        }
+    };
+    document.addEventListener('inventory:location', (event) => loadMap(event.detail.location));
+    loadMap(container.dataset.location || '');
+});
+
+document.querySelectorAll('[data-map-explorer]').forEach((container) => {
+    const canvas = container.querySelector('[data-map-explorer-canvas]');
+    const form = container.querySelector('[data-map-explorer-search]');
+    const input = form?.querySelector('[name="location"]');
+    const clear = form?.querySelector('[data-map-explorer-clear]');
+    const status = container.querySelector('[data-map-explorer-status]');
+    const count = container.querySelector('[data-map-explorer-count]');
+    const listingPanel = container.querySelector('[data-map-explorer-listings]');
+    if (!canvas || !form || !input || !clear || !status || !count || !listingPanel) return;
+
+    const philippines = [12.8797, 121.774];
+    const map = L.map(canvas, { minZoom: 5, maxZoom: 18 }).setView(philippines, 5);
+    L.tileLayer(canvas.dataset.tileUrl, { attribution: canvas.dataset.attribution, maxZoom: 19 }).addTo(map);
+    const markers = new MarkerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, iconCreateFunction: (cluster) => L.divIcon({ className: 'discovery-cluster-shell', html: '<span class="discovery-cluster">' + cluster.getChildCount() + '</span>', iconSize: [38, 38], iconAnchor: [19, 19] }) });
+    map.addLayer(markers);
+    new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(canvas);
+
+    let activeRequest;
+    const markerById = new Map();
+    const cardById = new Map();
+    const markerIcon = () => L.divIcon({ className: 'discovery-marker-shell', html: '<span class="discovery-marker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg></span>', iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -17] });
+    const locationLabel = (property) => [property.barangay, property.city].filter(Boolean).join(', ');
+    const priceLabel = (property) => property.from_price_centavos > 0 ? 'From PHP ' + (property.from_price_centavos / 100).toLocaleString(undefined, { minimumFractionDigits: 2 }) + ' / month' : '';
+    const selectProperty = (id, focusMap = false) => {
+        cardById.forEach((card, cardId) => card.classList.toggle('is-selected', cardId === id));
+        const marker = markerById.get(id);
+        if (marker && focusMap) { map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14)); marker.openPopup(); }
+        if (!focusMap) cardById.get(id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    const popup = (property) => {
+        const element = document.createElement('article'); element.className = 'discovery-popup';
+        if (property.thumbnail_url) { const image = document.createElement('img'); image.src = property.thumbnail_url; image.alt = ''; image.loading = 'lazy'; element.append(image); }
+        const title = document.createElement('h3'); title.textContent = property.name; element.append(title);
+        const place = document.createElement('p'); place.textContent = locationLabel(property); element.append(place);
+        const availability = document.createElement('p'); availability.textContent = property.available_units + ' available ' + (property.available_units === 1 ? 'space' : 'spaces'); element.append(availability);
+        if (priceLabel(property)) { const price = document.createElement('p'); price.textContent = priceLabel(property); element.append(price); }
+        const link = document.createElement('a'); link.href = property.url; link.textContent = 'View details'; element.append(link);
+        return element;
+    };
+    const createCard = (property) => {
+        const card = document.createElement('article'); card.className = 'map-explorer-card';
+        if (property.latitude !== null && property.longitude !== null) { card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Show ' + property.name + ' on the map'); }
+        if (property.thumbnail_url) { const image = document.createElement('img'); image.src = property.thumbnail_url; image.alt = property.name; image.loading = 'lazy'; card.append(image); }
+        else { const image = document.createElement('div'); image.className = 'map-explorer-card-image'; image.textContent = 'Home'; card.append(image); }
+        const content = document.createElement('div'); content.className = 'map-explorer-card-content';
+        const title = document.createElement('h3'); title.textContent = property.name; content.append(title);
+        const place = document.createElement('p'); place.textContent = locationLabel(property) || 'Location available on map'; content.append(place);
+        const availability = document.createElement('p'); availability.textContent = property.available_units + ' available ' + (property.available_units === 1 ? 'space' : 'spaces'); content.append(availability);
+        if (property.latitude === null || property.longitude === null) { const pending = document.createElement('p'); pending.textContent = 'Map location pending'; content.append(pending); }
+        if (priceLabel(property)) { const price = document.createElement('p'); price.textContent = priceLabel(property); content.append(price); }
+        const link = document.createElement('a'); link.href = property.url; link.textContent = 'View details'; link.addEventListener('click', (event) => event.stopPropagation()); content.append(link);
+        card.append(content);
+        if (property.latitude !== null && property.longitude !== null) {
+            card.addEventListener('click', () => selectProperty(property.id, true));
+            card.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectProperty(property.id, true); } });
+        }
+        return card;
+    };
+    const resetBounds = () => map.setView(philippines, 5);
+    const render = (properties, location) => {
+        markers.clearLayers(); markerById.clear(); cardById.clear(); listingPanel.replaceChildren();
+        if (!properties.length) {
+            resetBounds(); count.textContent = '0 matching properties'; status.textContent = location ? 'No available properties match this location.' : 'No mapped available properties yet.';
+            const empty = document.createElement('p'); empty.className = 'map-explorer-empty'; empty.textContent = location ? 'No available apartments or rooms were found in this location. Clear the search to explore all properties.' : 'No mapped available properties are available yet.'; listingPanel.append(empty); return;
+        }
+        const layers = properties.filter((property) => property.latitude !== null && property.longitude !== null).map((property) => {
+            const marker = L.marker([property.latitude, property.longitude], { icon: markerIcon(), title: property.name });
+            marker.bindPopup(popup(property), { maxWidth: 260 }); marker.on('click', () => selectProperty(property.id)); markerById.set(property.id, marker);
+            const card = createCard(property); cardById.set(property.id, card); listingPanel.append(card); return marker;
+        });
+        markers.addLayers(layers); count.textContent = properties.length + ' matching ' + (properties.length === 1 ? 'property' : 'properties'); status.textContent = '';
+        if (!layers.length) { resetBounds(); status.textContent = 'These available properties do not have registered map coordinates yet.'; return; }
+        if (layers.length === 1) map.setView(layers[0].getLatLng(), 14); else map.fitBounds(L.featureGroup(layers).getBounds(), { padding: [28, 28], maxZoom: 15 });
+    };
+    const load = async (location = '') => {
+        activeRequest?.abort(); const request = new AbortController(); activeRequest = request;
+        status.textContent = 'Loading available properties...'; count.textContent = 'Loading...';
+        const url = new URL(container.dataset.discoveryUrl, window.location.origin); url.searchParams.set('include_unmapped', '1'); if (location) url.searchParams.set('location', location);
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: request.signal }); const payload = await response.json();
+            if (!response.ok) throw new Error(payload.message || 'Unable to load properties.'); if (activeRequest !== request) return; render([...payload.properties, ...(payload.unmapped_properties || [])], location);
+        } catch (error) {
+            if (error.name !== 'AbortError' && activeRequest === request) { resetBounds(); count.textContent = ''; status.textContent = error.message || 'Unable to load properties. Please try again.'; }
+        }
+    };
+    form.addEventListener('submit', (event) => { event.preventDefault(); const location = input.value.trim(); clear.hidden = location === ''; load(location); });
+    input.addEventListener('input', () => { clear.hidden = input.value.trim() === ''; });
+    clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; load(); });
+    load();
+});
+
 document.querySelectorAll('[data-inventory-search]').forEach((form) => {
     const input = form.querySelector('[name="location"]');
     const button = form.querySelector('[data-inventory-search-button]');
@@ -1068,6 +1265,9 @@ document.querySelectorAll('[data-inventory-search]').forEach((form) => {
         activeRequest?.abort();
         const request = new AbortController();
         activeRequest = request;
+        document.dispatchEvent(new CustomEvent('inventory:location', {
+            detail: { location: new URL(url, window.location.origin).searchParams.get('location') || '' },
+        }));
         setLoading(true);
         status.textContent = 'Loading available spaces...';
         try {

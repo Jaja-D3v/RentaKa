@@ -19,4 +19,11 @@ class ApartmentUnit extends Model
     {
         return $this->hasMany(ApartmentImage::class)->orderBy('sort_order')->orderBy('id');
     }
+    public function primaryImage()
+    {
+        return $this->hasOne(ApartmentImage::class)
+            ->where('is_primary', true)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
 }

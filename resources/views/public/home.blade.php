@@ -34,7 +34,8 @@
             >
             <div class="ios-hero-overlay" aria-hidden="true"></div>
 
-            <div class="ios-hero-copy mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-10">
+            <div class="ios-hero-layout mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-10">
+            <div class="ios-hero-copy py-16">
                 <p class="ios-eyebrow">RentSpace</p>
                 <h1>Find your space.<br><span>Make it home.</span></h1>
                 <p>Available apartments and rooms, with the details and directions that make choosing easier.</p>
@@ -45,6 +46,17 @@
                     <button type="submit" data-hero-inventory-button>Explore <span>→</span></button>
                 </form>
                 <a class="ios-scroll" href="#available-spaces">Explore available homes <span>↓</span></a>
+            </div>
+            <aside class="ios-map-preview" aria-labelledby="map-preview-heading">
+                <a class="ios-map-preview-orb" href="{{ route('listings.explore-map') }}" aria-label="Explore apartments on the map">
+                    <span class="ios-map-preview-land land-one"></span><span class="ios-map-preview-land land-two"></span><span class="ios-map-preview-route route-one"></span><span class="ios-map-preview-route route-two"></span>
+                    <span class="ios-map-preview-pin pin-one"></span><span class="ios-map-preview-pin pin-two"></span><span class="ios-map-preview-pin pin-three"></span>
+                </a>
+                <p class="ios-eyebrow">Map explorer</p>
+                <h2 id="map-preview-heading">Explore apartments on the map</h2>
+                <p>See available homes and rooms across registered locations.</p>
+                <a class="ios-map-preview-button" href="{{ route('listings.explore-map') }}"><i data-lucide="map" aria-hidden="true"></i><span>View map</span></a>
+            </aside>
             </div>
         </section>
 

@@ -93,4 +93,37 @@ class PublicRoutingTest extends TestCase
         $this->get(route('home', ['location' => 'no matching place']))
             ->assertOk()->assertSee('No available apartments or rooms found in this location.');
     }
+    public function test_public_discovery_map_returns_only_eligible_mapped_properties(): void
+    {
+        $eligible = $this->listing();
+        $eligible->unit->property->update(['name' => 'Calamba Residences', 'city' => 'Calamba', 'barangay' => 'Real']);
+
+        $missingCoordinates = $this->listing();
+        $missingCoordinates->unit->property->update(['city' => 'Calamba', 'latitude' => null, 'longitude' => null]);
+
+        $this->getJson(route('listings.map', ['location' => '  CALAM  ']))
+            ->assertOk()
+            ->assertJsonCount(1, 'properties')
+            ->assertJsonPath('properties.0.name', 'Calamba Residences')
+            ->assertJsonPath('properties.0.city', 'Calamba')
+            ->assertJsonPath('properties.0.available_units', 1)
+            ->assertJsonStructure(['properties' => [['id', 'name', 'barangay', 'city', 'latitude', 'longitude', 'url', 'available_units', 'from_price_centavos', 'thumbnail_url']]]);
+    }
+    public function test_map_explorer_is_public_and_can_include_eligible_unmapped_properties_in_its_listing_data(): void
+    {
+        $mapped = $this->listing();
+        $unmapped = $this->listing(true, null);
+
+        $this->get(route('listings.explore-map'))
+            ->assertOk()
+            ->assertSee('Explore Available Apartments')
+            ->assertSee('data-map-explorer', false);
+
+        $this->getJson(route('listings.map', ['include_unmapped' => 1]))
+            ->assertOk()
+            ->assertJsonCount(1, 'properties')
+            ->assertJsonCount(1, 'unmapped_properties')
+            ->assertJsonPath('properties.0.id', $mapped->unit->property_id)
+            ->assertJsonPath('unmapped_properties.0.id', $unmapped->unit->property_id);
+    }
 }
