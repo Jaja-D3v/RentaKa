@@ -13,14 +13,13 @@
         <section class="auth-split-form-panel" aria-live="polite">
             <div class="auth-split-form auth-split-login-form" data-auth-form="login">
                 <div class="auth-split-heading"><p class="ios-eyebrow">RentSpace account</p><h2>Welcome back</h2><p>Sign in to manage your RentSpace workspace.</p></div>
-                <form method="post" action="{{ route('login') }}">
+                <form method="post" action="{{ route('login') }}" data-login-form>
                     @csrf
                     <label class="auth-login-field" for="login-email"><span>Email address</span><input id="login-email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" inputmode="email" required></label>
-                    @error('email')<x-alert type="danger">{{ $message }}</x-alert>@enderror
                     <label class="auth-login-field" for="login-password"><span>Password</span><span class="auth-password-control"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" data-password-toggle aria-controls="login-password" aria-label="Show password">Show</button></span></label>
-                    @error('password')<x-alert type="danger">{{ $message }}</x-alert>@enderror
                     <label class="auth-remember"><input name="remember" type="checkbox" value="1" @checked(old('remember'))><span>Keep me signed in</span></label>
                     <x-button type="submit" class="auth-login-submit">Sign in</x-button>
+                    <p class="auth-login-error" data-login-error role="alert" aria-live="assertive" @if(!$errors->has('email') && !$errors->has('password')) hidden @endif><i data-lucide="shield-alert" aria-hidden="true"></i><span>{{ $errors->has('email') || $errors->has('password') ? 'Invalid username or password.' : '' }}</span></p>
                 </form>
                 <p class="auth-login-register"><span>Want to list a property?</span> <button type="button" data-auth-switch="application">Submit an application</button></p>
             </div>

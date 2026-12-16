@@ -83,4 +83,29 @@ class DemoDataSeederTest extends TestCase
             'password' => 'not-the-password',
         ])->assertStatus(429);
     }
+
+    public function test_login_returns_compact_json_responses_for_ajax_requests(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'ajax-login@rentspace.test',
+            'password' => Hash::make('RentSpaceTest!2026'),
+            'role' => 'TENANT',
+            'status' => 'active',
+        ]);
+
+        $this->postJson(route('login'), [
+            'email' => $user->email,
+            'password' => 'incorrect-password',
+        ])->assertUnprocessable()
+            ->assertJsonPath('message', 'Invalid username or password.');
+
+        $this->postJson(route('login'), [
+            'email' => $user->email,
+            'password' => 'RentSpaceTest!2026',
+            'remember' => 1,
+        ])->assertOk()
+            ->assertJsonPath('redirect', route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
 }

@@ -21,14 +21,19 @@ class AuthController extends Controller
         $data = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
         if (!Auth::attempt($data, $r->boolean('remember'))) {
             DB::table('authentication_logs')->insert(['event'=>'login_failed','ip_address'=>$r->ip(),'user_agent'=>str($r->userAgent())->limit(255),'correlation_id'=>$r->attributes->get('correlation_id'),'created_at'=>now(),'updated_at'=>now()]);
+            if ($r->expectsJson()) return response()->json(['message' => 'Invalid username or password.'], 422);
             return back()->withErrors(['email' => 'Invalid sign-in details.'])->onlyInput('email');
         }
-        if ($r->user()->status !== 'active') { Auth::logout(); return back()->withErrors(['email' => 'This account is not active.']); }
+        if ($r->user()->status !== 'active') {
+            Auth::logout();
+            if ($r->expectsJson()) return response()->json(['message' => 'Invalid username or password.'], 422);
+            return back()->withErrors(['email' => 'This account is not active.']);
+        }
         $r->session()->regenerate();
         DB::table('authentication_logs')->insert(['user_id'=>$r->user()->id,'event'=>'login_success','ip_address'=>$r->ip(),'user_agent'=>str($r->userAgent())->limit(255),'correlation_id'=>$r->attributes->get('correlation_id'),'created_at'=>now(),'updated_at'=>now()]);
-        if ($r->user()->mfa_confirmed_at) return redirect()->route('mfa.challenge');
-        if ($r->user()->isSuperAdmin()) return redirect()->route('mfa.enroll');
-        return redirect()->route('dashboard');
+        $redirect = $r->user()->mfa_confirmed_at ? route('mfa.challenge') : ($r->user()->isSuperAdmin() ? route('mfa.enroll') : route('dashboard'));
+        if ($r->expectsJson()) return response()->json(['redirect' => $redirect]);
+        return redirect()->to($redirect);
     }
     public function destroy(Request $r)
     {

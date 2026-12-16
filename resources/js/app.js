@@ -158,6 +158,50 @@ document.querySelectorAll('[data-auth-split]').forEach((shell) => {
         requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     }
 
+    const loginForm = shell.querySelector('[data-login-form]');
+    const loginError = shell.querySelector('[data-login-error]');
+    if (loginForm && loginError) {
+        const loginErrorMessage = loginError.querySelector('span');
+        const submit = loginForm.querySelector('[type="submit"]');
+        let submitting = false;
+        const clearLoginError = () => {
+            loginError.hidden = true;
+            loginErrorMessage.textContent = '';
+        };
+        const showLoginError = (message) => {
+            loginErrorMessage.textContent = message;
+            loginError.hidden = false;
+        };
+        loginForm.querySelectorAll('input').forEach((input) => input.addEventListener('input', clearLoginError));
+        loginForm.addEventListener('submit', async (event) => {
+            if (!loginForm.checkValidity()) return;
+            event.preventDefault();
+            if (submitting) return;
+            submitting = true;
+            clearLoginError();
+            if (submit) submit.disabled = true;
+            try {
+                const response = await fetch(loginForm.action, {
+                    method: 'POST',
+                    body: new FormData(loginForm),
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                const payload = await response.json();
+                if (response.ok && payload.redirect) {
+                    window.location.assign(payload.redirect);
+                    return;
+                }
+                showLoginError(response.status === 422 ? 'Invalid username or password.' : 'Unable to sign in right now. Please try again.');
+            } catch {
+                showLoginError('Unable to sign in right now. Please try again.');
+            } finally {
+                submitting = false;
+                if (submit) submit.disabled = false;
+            }
+        });
+    }
+
     shell.querySelectorAll('[data-application-workflow]').forEach((workflow) => {
         const form = workflow.querySelector('[data-application-form]');
         const progress = workflow.querySelector('[data-application-progress]');

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<main class="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+<main class="public-listing-detail mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
     <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-sm"><a href="{{ route('home') }}" class="text-rentspace-muted">Apartments</a><i data-lucide="chevron-right" class="size-4 text-rentspace-muted" aria-hidden="true"></i><span class="font-semibold">{{ $listing->unit->property->city }}</span></nav>
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div>
