@@ -1146,6 +1146,106 @@ video {
     min-width: 0
 }
 
+.nearby-driving-estimate {
+    display: grid;
+    gap: .7rem;
+    padding: .85rem .95rem;
+    border: 1px solid #d8e6f7;
+    border-radius: .85rem;
+    background: linear-gradient(135deg, #f9fcff, #eef6ff);
+    color: #1d3857;
+}
+
+.nearby-driving-estimate-heading,
+.nearby-driving-estimate-destination {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: .42rem;
+}
+
+.nearby-driving-estimate-heading {
+    color: #2563a8;
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+.nearby-driving-estimate-heading > svg,
+.nearby-driving-estimate-destination > svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+}
+
+.nearby-driving-estimate-spinner {
+    display: none;
+    width: .8rem;
+    height: .8rem;
+    margin-left: .15rem;
+    border: 2px solid rgb(37 99 168 / .22);
+    border-top-color: #2563a8;
+    border-radius: 50%;
+    animation: nearby-spinner .7s linear infinite;
+}
+
+.nearby-driving-estimate.is-loading .nearby-driving-estimate-spinner {
+    display: block;
+}
+
+.nearby-driving-estimate-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: .65rem 1rem;
+}
+
+.nearby-driving-estimate-main > div {
+    display: grid;
+    gap: .14rem;
+}
+
+.nearby-driving-estimate-distance {
+    color: #174c83;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    line-height: 1;
+}
+
+.nearby-driving-estimate-duration,
+.nearby-driving-estimate-destination,
+.nearby-driving-estimate-message {
+    color: #59718d;
+    font-size: .8rem;
+    line-height: 1.35;
+}
+
+.nearby-driving-estimate-destination {
+    max-width: 100%;
+    font-weight: 700;
+}
+
+.nearby-driving-estimate-destination span {
+    overflow-wrap: anywhere;
+}
+
+.nearby-driving-estimate-message:empty {
+    display: none;
+}
+
+.nearby-driving-estimate.is-error {
+    border-color: #efc9c7;
+    background: #fff8f7;
+}
+
+.nearby-driving-estimate.is-error .nearby-driving-estimate-message {
+    color: #ad3933;
+    font-weight: 650;
+}
+
 .nearby-category-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));

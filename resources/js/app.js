@@ -8,6 +8,7 @@ import {
     Banknote,
     Bell,
     Bus,
+    Car,
     CreditCard,
     DoorOpen,
     Settings,
@@ -31,6 +32,7 @@ import {
     Mail,
     Menu,
     Map as MapIcon,
+    MapPin,
     Navigation,
     EyeOff,
     Pill,
@@ -58,6 +60,7 @@ createIcons({
         Banknote,
         Bell,
         Bus,
+        Car,
         CreditCard,
         DoorOpen,
         Settings,
@@ -81,6 +84,7 @@ createIcons({
         Mail,
         Menu,
         Map: MapIcon,
+        MapPin,
         Navigation,
         EyeOff,
         Pill,
@@ -589,9 +593,18 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
         start,
         routeRequest = 0;
     const nearbyMarkers = L.layerGroup().addTo(map);
-    let nearbyRouteLayer;
+    let nearbyRouteLayer,
+        nearbyRouteRequest = 0;
     const status = container.querySelector("[data-route-status]"),
         summary = container.querySelector("[data-route-summary]");
+    const nearbyEstimate = container.querySelector("[data-nearby-estimate]");
+    const resetNearbyEstimate = () => {
+        nearbyRouteRequest += 1;
+        nearbyEstimate.hidden = true;
+        nearbyEstimate.classList.remove("is-loading", "is-error");
+        if (nearbyRouteLayer) map.removeLayer(nearbyRouteLayer);
+        nearbyRouteLayer = null;
+    };
     new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(
         canvas,
     );
@@ -645,6 +658,16 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
     /** Requests an apartment-to-place OSRM estimate through the bounded public endpoint. */
     const routeToPlace = async (place) => {
         const status = container.querySelector("[data-nearby-status]");
+        const request = ++nearbyRouteRequest;
+        if (nearbyRouteLayer) map.removeLayer(nearbyRouteLayer);
+        nearbyRouteLayer = null;
+        nearbyEstimate.hidden = false;
+        nearbyEstimate.classList.remove("is-error");
+        nearbyEstimate.classList.add("is-loading");
+        nearbyEstimate.querySelector("[data-nearby-estimate-distance]").textContent = "--";
+        nearbyEstimate.querySelector("[data-nearby-estimate-duration]").textContent = "--";
+        nearbyEstimate.querySelector("[data-nearby-estimate-destination]").textContent = place.name;
+        nearbyEstimate.querySelector("[data-nearby-estimate-message]").textContent = "Calculating route...";
         status.textContent = `Calculating travel estimate to ${place.name}…`;
         try {
             const url = new URL(container.dataset.nearbyRouteUrl, window.location.origin);
@@ -653,9 +676,20 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
             const response = await fetch(url, { headers: { Accept: "application/json" } });
             const body = await response.json();
             if (!response.ok) throw new Error(body.message || "Travel estimate is unavailable.");
+            if (request !== nearbyRouteRequest) return;
             drawRoute(body.route.coordinates, "#2F7D62");
-            status.textContent = `${(body.route.distance / 1000).toFixed(1)} km driving · estimated ${Math.ceil(body.route.duration / 60)} min to ${place.name}.`;
-        } catch (error) { status.textContent = error.message; }
+            nearbyEstimate.classList.remove("is-loading");
+            nearbyEstimate.querySelector("[data-nearby-estimate-distance]").textContent = `${(body.route.distance / 1000).toFixed(1)} km`;
+            nearbyEstimate.querySelector("[data-nearby-estimate-duration]").textContent = `${Math.ceil(body.route.duration / 60)} min`;
+            nearbyEstimate.querySelector("[data-nearby-estimate-message]").textContent = "";
+            status.textContent = `Driving estimate ready for ${place.name}.`;
+        } catch (error) {
+            if (request !== nearbyRouteRequest) return;
+            nearbyEstimate.classList.remove("is-loading");
+            nearbyEstimate.classList.add("is-error");
+            nearbyEstimate.querySelector("[data-nearby-estimate-message]").textContent = error.message;
+            status.textContent = error.message;
+        }
     };
     let nearbySearchInProgress = false;
     const setNearbySearchLoading = (button, loading) => {
@@ -674,7 +708,7 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
         if (!categories.length) { status.textContent = "Select at least one category."; return; }
         nearbySearchInProgress = true;
         setNearbySearchLoading(searchButton, true);
-        status.textContent = "Searching OpenStreetMap places…"; results.replaceChildren(); nearbyMarkers.clearLayers();
+        status.textContent = "Searching OpenStreetMap places…"; results.replaceChildren(); nearbyMarkers.clearLayers(); resetNearbyEstimate();
         const markers = new Map();
         const cards = new Map();
         const selectPlace = (place, focusMap = true) => {
@@ -726,7 +760,7 @@ document.querySelectorAll("[data-route-map]").forEach((container) => {
         }
     };
     container.querySelector("[data-nearby-search]")?.addEventListener("click", searchNearby);
-    container.querySelector("[data-nearby-clear]")?.addEventListener("click", () => { nearbyMarkers.clearLayers(); if (nearbyRouteLayer) map.removeLayer(nearbyRouteLayer); container.querySelector("[data-nearby-results]")?.replaceChildren(); container.querySelector("[data-nearby-status]").textContent = "Nearby places hidden."; });
+    container.querySelector("[data-nearby-clear]")?.addEventListener("click", () => { nearbyMarkers.clearLayers(); resetNearbyEstimate(); container.querySelector("[data-nearby-results]")?.replaceChildren(); container.querySelector("[data-nearby-status]").textContent = "Nearby places hidden."; });
     map.on("click", (e) => setStart(e.latlng.lat, e.latlng.lng));
     container
         .querySelector("[data-route-current]")
