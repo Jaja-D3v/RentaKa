@@ -1146,6 +1146,133 @@ video {
     min-width: 0
 }
 
+.hazard-location-reference {
+    display: inline-flex;
+    max-width: 100%;
+    padding: .55rem .7rem;
+    align-items: center;
+    gap: .45rem;
+    border: 1px solid #d8e2ed;
+    border-radius: .65rem;
+    background: #f8fafc;
+    color: #58708a;
+    font-size: .8rem;
+    line-height: 1.35;
+}
+
+.hazard-location-reference svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    color: #2563a8;
+}
+
+.hazard-status {
+    display: inline-flex;
+    width: fit-content;
+    padding: .22rem .5rem;
+    align-items: center;
+    border: 1px solid #d5dde7;
+    border-radius: 999px;
+    background: #f5f7fa;
+    color: #5b697a;
+    font-size: .69rem;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.hazard-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .7rem;
+}
+
+.hazard-card {
+    display: grid;
+    min-width: 0;
+    min-height: 11.25rem;
+    padding: .85rem;
+    align-content: start;
+    gap: .75rem;
+    border: 1px solid #e0e5ea;
+    border-radius: .8rem;
+    background: #fcfdff;
+}
+
+.hazard-card-heading {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: .65rem;
+}
+
+.hazard-card-icon {
+    display: grid;
+    width: 2.15rem;
+    height: 2.15rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: .65rem;
+    background: #edf5ff;
+    color: #2563a8;
+}
+
+.hazard-card-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.hazard-card-heading > div {
+    display: grid;
+    min-width: 0;
+    gap: .3rem;
+}
+
+.hazard-card h3 {
+    overflow-wrap: anywhere;
+    color: #26384c;
+    font-size: .9rem;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.hazard-card > p {
+    min-height: 3.25rem;
+    color: #607287;
+    font-size: .79rem;
+    line-height: 1.45;
+}
+
+.hazard-card-source {
+    display: grid;
+    gap: .3rem;
+    margin-top: auto;
+    color: #6d7d90;
+    font-size: .72rem;
+    line-height: 1.35;
+}
+
+.hazard-card-source a {
+    width: fit-content;
+    color: #175e49;
+    font-weight: 750;
+}
+
+.hazard-card-source a:hover {
+    text-decoration: underline;
+}
+
+.hazard-disclaimer {
+    padding: .75rem .85rem;
+    border-left: 3px solid #a8bfd7;
+    border-radius: .25rem .65rem .65rem .25rem;
+    background: #f6f9fc;
+    color: #5c6d80;
+    font-size: .78rem;
+    line-height: 1.5;
+}
+
 .nearby-driving-estimate {
     display: grid;
     gap: .7rem;

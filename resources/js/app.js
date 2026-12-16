@@ -3,6 +3,7 @@ import { initLandingAnimations } from "./landing-animations";
 import { gsap } from "gsap";
 import L from "leaflet";
 import {
+    Activity,
     Building2,
     BadgeCheck,
     Banknote,
@@ -11,6 +12,7 @@ import {
     Car,
     CreditCard,
     DoorOpen,
+    Droplets,
     Settings,
     ScrollText,
     ArrowRight,
@@ -23,6 +25,7 @@ import {
     FileText,
     Filter,
     GraduationCap,
+    GitBranch,
     HeartPulse,
     Home,
     KeyRound,
@@ -33,6 +36,7 @@ import {
     Menu,
     Map as MapIcon,
     MapPin,
+    Mountain,
     Navigation,
     EyeOff,
     Pill,
@@ -49,12 +53,14 @@ import {
     Utensils,
     Users,
     Wrench,
+    Waves,
     X,
     createIcons,
 } from "lucide";
 
 createIcons({
     icons: {
+        Activity,
         Building2,
         BadgeCheck,
         Banknote,
@@ -63,6 +69,7 @@ createIcons({
         Car,
         CreditCard,
         DoorOpen,
+        Droplets,
         Settings,
         ScrollText,
         ArrowRight,
@@ -75,6 +82,7 @@ createIcons({
         FileText,
         Filter,
         GraduationCap,
+        GitBranch,
         HeartPulse,
         Home,
         KeyRound,
@@ -85,6 +93,7 @@ createIcons({
         Menu,
         Map: MapIcon,
         MapPin,
+        Mountain,
         Navigation,
         EyeOff,
         Pill,
@@ -101,6 +110,7 @@ createIcons({
         Utensils,
         Users,
         Wrench,
+        Waves,
         X,
     },
 });
