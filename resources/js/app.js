@@ -119,6 +119,57 @@ createIcons({
 
 initLandingAnimations();
 
+const logoutModal = document.querySelector('[data-logout-modal]');
+if (logoutModal) {
+    const cancelButton = logoutModal.querySelector('[data-logout-cancel]');
+    const closeButton = logoutModal.querySelector('[data-logout-close]');
+    const confirmButton = logoutModal.querySelector('[data-logout-confirm]');
+    let logoutForm;
+    let returnFocus;
+    let isConfirming = false;
+
+    const closeLogoutModal = () => {
+        if (!logoutModal.open || logoutModal.classList.contains('is-closing')) return;
+        logoutModal.classList.add('is-closing');
+        window.setTimeout(() => logoutModal.close(), 180);
+    };
+
+    document.querySelectorAll('[data-logout-form]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (isConfirming) return;
+            event.preventDefault();
+            logoutForm = form;
+            returnFocus = document.activeElement;
+            logoutModal.showModal();
+            cancelButton?.focus();
+        });
+    });
+
+    cancelButton?.addEventListener('click', closeLogoutModal);
+    closeButton?.addEventListener('click', closeLogoutModal);
+    confirmButton?.addEventListener('click', () => {
+        if (!logoutForm) return;
+        isConfirming = true;
+        confirmButton.disabled = true;
+        logoutForm.requestSubmit();
+    });
+
+    logoutModal.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeLogoutModal();
+    });
+    logoutModal.addEventListener('click', (event) => {
+        if (event.target === logoutModal) closeLogoutModal();
+    });
+    logoutModal.addEventListener('close', () => {
+        logoutModal.classList.remove('is-closing');
+        confirmButton.disabled = false;
+        logoutForm = undefined;
+        if (!isConfirming && returnFocus instanceof HTMLElement) returnFocus.focus();
+        returnFocus = undefined;
+    });
+}
+
 document
     .querySelector("[data-mobile-menu-button]")
     ?.addEventListener("click", () => {

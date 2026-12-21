@@ -2084,6 +2084,54 @@ dialog {
     max-height: min(90dvh, 760px)
 }
 
+.logout-confirmation {
+    opacity: 0;
+    transform: translateY(.5rem) scale(.985);
+    transition: opacity .18s ease, transform .18s ease, overlay .18s allow-discrete, display .18s allow-discrete;
+}
+
+.logout-confirmation[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.logout-confirmation::backdrop {
+    background: rgb(23 44 40 / .38);
+    opacity: 0;
+    transition: opacity .18s ease, overlay .18s allow-discrete, display .18s allow-discrete;
+}
+
+.logout-confirmation[open]::backdrop {
+    opacity: 1;
+}
+
+.logout-confirmation.is-closing {
+    opacity: 0;
+    transform: translateY(.5rem) scale(.985);
+}
+
+.logout-confirmation.is-closing::backdrop {
+    opacity: 0;
+}
+
+@starting-style {
+    .logout-confirmation[open],
+    .logout-confirmation[open]::backdrop {
+        opacity: 0;
+    }
+
+    .logout-confirmation[open] {
+        transform: translateY(.5rem) scale(.985);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logout-confirmation,
+    .logout-confirmation::backdrop {
+        transition-duration: 0ms;
+    }
+}
+
 @media (max-width: 639px) {
     .public-nav,
     .public-nav-bar {
