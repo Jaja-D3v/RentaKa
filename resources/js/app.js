@@ -33,6 +33,8 @@ import {
     KeyRound,
     LayoutDashboard,
     Landmark,
+    List,
+    ListChecks,
     LogOut,
     Mail,
     Menu,
@@ -90,6 +92,8 @@ createIcons({
         KeyRound,
         LayoutDashboard,
         Landmark,
+        List,
+        ListChecks,
         LogOut,
         Mail,
         Menu,
@@ -170,13 +174,44 @@ if (logoutModal) {
     });
 }
 
-document
-    .querySelector("[data-mobile-menu-button]")
-    ?.addEventListener("click", () => {
-        document
-            .querySelector("#mobile-navigation")
-            ?.classList.toggle("hidden");
+document.querySelectorAll('[data-mobile-menu-button]').forEach((toggle) => {
+    const drawer = document.querySelector('[data-mobile-navigation]');
+    if (!drawer) return;
+    const closeButtons = drawer.querySelectorAll('[data-mobile-navigation-close], [data-mobile-navigation-link]');
+    const setDrawerOpen = (open) => {
+        drawer.classList.toggle('is-open', open);
+        drawer.setAttribute('aria-hidden', String(!open));
+        toggle.setAttribute('aria-expanded', String(open));
+        document.documentElement.classList.toggle('overflow-hidden', open);
+        if (open) drawer.querySelector('[data-mobile-navigation-close]')?.focus();
+        else toggle.focus();
+    };
+
+    toggle.addEventListener('click', () => setDrawerOpen(!drawer.classList.contains('is-open')));
+    closeButtons.forEach((button) => button.addEventListener('click', () => setDrawerOpen(false)));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && drawer.classList.contains('is-open')) {
+            event.preventDefault();
+            setDrawerOpen(false);
+        }
+        if (event.key === 'Tab' && drawer.classList.contains('is-open')) {
+            const focusable = [...drawer.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+            const first = focusable[0];
+            const last = focusable.at(-1);
+            if (!first || !last) return;
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
     });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+        if (event.matches && drawer.classList.contains('is-open')) setDrawerOpen(false);
+    });
+});
 
 const publicToggle = document.querySelector("[data-public-nav-toggle]");
 const publicMenu = document.querySelector("#public-nav-menu");
