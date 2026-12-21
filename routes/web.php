@@ -25,6 +25,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Landlord\TenantDirectoryController;
 use App\Http\Controllers\Landlord\MappingController;
 use App\Http\Controllers\Landlord\ListingController;
+use App\Http\Controllers\Landlord\UtilityMeterController;
 use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +84,11 @@ Route::middleware(['auth', 'workspace', 'mfa.verified'])->group(function () {
         Route::get('/invoices/{invoice}', [OperationsController::class, 'invoice'])->name('invoices.show');
         Route::get('/reports', [OperationsController::class, 'reports'])->name('reports');
         Route::get('/reports/export', [OperationsController::class, 'export'])->name('reports.export');
+        Route::get('/utilities', [UtilityMeterController::class, 'index'])->name('utilities');
+        Route::post('/utilities/meters', [UtilityMeterController::class, 'store'])->name('utilities.meters.store');
+        Route::patch('/utilities/meters/{meter}', [UtilityMeterController::class, 'update'])->name('utilities.meters.update');
+        Route::post('/utilities/meters/{meter}/replace', [UtilityMeterController::class, 'replace'])->name('utilities.meters.replace');
+        Route::post('/utilities/rates', [UtilityMeterController::class, 'storeRate'])->name('utilities.rates.store');
         Route::post('/properties', [PropertyController::class, 'store']);
         Route::post('/properties/{property}/units', [PropertyController::class, 'unit']);
         Route::post('/units/{unit}/publish', [PropertyController::class, 'publish']);

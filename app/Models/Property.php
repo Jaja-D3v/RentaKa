@@ -23,4 +23,5 @@ class Property extends Model
     {
         return $this->belongsTo(Landlord::class);
     }
+    public function utilityMeters() { return $this->hasMany(UtilityMeter::class); }
 }

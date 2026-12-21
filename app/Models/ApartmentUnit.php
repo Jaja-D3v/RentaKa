@@ -26,4 +26,5 @@ class ApartmentUnit extends Model
             ->orderBy('sort_order')
             ->orderBy('id');
     }
+    public function utilityMeters() { return $this->hasMany(UtilityMeter::class); }
 }

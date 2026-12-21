@@ -20,6 +20,9 @@
             <a href="{{ route('landlord.invoices') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rentspace-muted transition hover:bg-rentspace-paper hover:text-rentspace-ink">
                 <i data-lucide="receipt-text" aria-hidden="true"></i><span>Invoices</span>
             </a>
+            <a href="{{ route('landlord.utilities') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rentspace-muted transition hover:bg-rentspace-paper hover:text-rentspace-ink">
+                <i data-lucide="waves" aria-hidden="true"></i><span>Utility billing</span>
+            </a>
             <a href="{{ route('landlord.tenants') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rentspace-muted transition hover:bg-rentspace-paper hover:text-rentspace-ink">
                 <i data-lucide="users" aria-hidden="true"></i><span>Tenants</span>
             </a>
