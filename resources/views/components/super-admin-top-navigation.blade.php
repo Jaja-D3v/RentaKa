@@ -6,7 +6,8 @@
         </div>
         <div class="flex items-center gap-2"><a href="{{ route('notifications') }}" class="grid size-10 place-items-center rounded-lg border border-rentspace-line text-rentspace-muted" aria-label="Notifications"><i data-lucide="bell" aria-hidden="true"></i></a><form method="post" action="{{ route('logout') }}" data-logout-form>@csrf<button type="submit" class="inline-flex h-10 items-center gap-2 rounded-lg border border-rentspace-line px-3 text-sm font-semibold transition hover:bg-rentspace-paper"><i data-lucide="log-out" aria-hidden="true"></i><span class="hidden sm:inline">Sign out</span></button></form></div>
     </div>
-    <div class="mobile-navigation-drawer lg:hidden" data-mobile-navigation aria-hidden="true">
+</header>
+<div class="mobile-navigation-drawer lg:hidden" data-mobile-navigation aria-hidden="true">
         <button type="button" class="mobile-navigation-drawer__overlay" data-mobile-navigation-close aria-label="Close navigation"></button>
         <aside class="mobile-navigation-drawer__panel" role="dialog" aria-modal="true" aria-label="Super Admin navigation">
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-rentspace-line px-5"><a href="{{ route('dashboard') }}" data-mobile-navigation-link><x-brand-logo class="brand-logo brand-logo-sidebar" /></a><button type="button" class="grid size-10 place-items-center rounded-lg text-rentspace-muted transition hover:bg-rentspace-paper" data-mobile-navigation-close aria-label="Close navigation"><i data-lucide="x" aria-hidden="true"></i></button></div>
@@ -21,4 +22,3 @@
             <div class="shrink-0 border-t border-rentspace-line p-3"><div class="flex items-center gap-3 rounded-lg px-3 py-2"><div class="grid size-8 place-items-center rounded-full bg-rentspace-green text-xs font-bold text-white">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div><div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">{{ auth()->user()->name }}</p><p class="truncate text-xs text-rentspace-muted">Super Admin</p></div></div><form method="post" action="{{ route('logout') }}" data-logout-form class="mt-1">@csrf<button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-rentspace-muted transition hover:bg-rentspace-paper hover:text-rentspace-ink"><i data-lucide="log-out" aria-hidden="true"></i><span>Sign out</span></button></form></div>
         </aside>
     </div>
-</header>
